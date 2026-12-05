@@ -116,6 +116,8 @@ The location is saved in `~/.tasklist_config.json`. `python main.py --db PATH` s
 
 ## Version number
 
-The banner and window title show the version after the name, e.g. **My Task List - version 7**.
-It comes from `version.py` (not from Settings), so every computer running the same code shows the
-same number. Each change pushed to GitHub increases it by 1.
+The banner and window title show the version after the name, e.g. **My Task List - version 8**.
+The number is the count of commits on GitHub's `main` branch, read from git when the app starts. So it
+goes up by itself with every change pushed to GitHub, and every computer that has run `checkout.bat`
+shows the same number. It doesn't depend on the name in Settings. If the folder isn't a git checkout
+(for example, unzipped from a download), it shows "version unknown".

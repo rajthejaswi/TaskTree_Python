@@ -744,7 +744,8 @@ class SettingsDialog(QDialog):
         fl = QFormLayout(gen)
         self.app_name = QLineEdit(s["app_name"])
         fl.addRow("Application name (top banner):", self.app_name)
-        fl.addRow("", QLabel(f"The banner always adds \u201c- version {APP_VERSION}\u201d after the name."))
+        fl.addRow("", QLabel(f"The banner always adds \u201c- version {APP_VERSION}\u201d after the name "
+                                  "(the number of changes on GitHub\u2019s main branch, counted automatically)."))
         self.banner_size = QSpinBox()
         self.banner_size.setRange(8, 40)
         self.banner_size.setValue(s["banner_font_size"])
