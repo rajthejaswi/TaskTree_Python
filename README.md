@@ -121,3 +121,16 @@ The number is the count of commits on GitHub's `main` branch, read from git when
 goes up by itself with every change pushed to GitHub, and every computer that has run `checkout.bat`
 shows the same number. It doesn't depend on the name in Settings. If the folder isn't a git checkout
 (for example, unzipped from a download), it shows "version unknown".
+
+## Sync status and the new-task marker
+
+**Sync status** (right of the banner, updated every 15 seconds; click for details):
+- **☁ OneDrive ✓**: the list is in your OneDrive folder and OneDrive uploads every change.
+- **⚠ Changed on Phone (…)**: another device saved the list while it was open here. Click **Reload now**.
+- **⚠ Open on …**: another computer has the list open.
+- **⚠ OneDrive conflict copy**: OneDrive kept an extra copy after changes in two places.
+- **💻 Local only**: the list isn't shared. Use Settings → Data → Move my tasks to OneDrive.
+
+**New-task marker**: the task that new tasks will be added after has a small **▶** in front of it, and
+the line under the toolbar names it. Ctrl+Enter adds the new task inside it instead. Click empty
+space in the list (so nothing is selected) to add at the end.

@@ -10,9 +10,9 @@ import os
 import shutil
 import sys
 
-from PySide6.QtCore import QByteArray, QDate, QItemSelectionModel, QTimer, Qt
+from PySide6.QtCore import QByteArray, QDate, QItemSelectionModel, QPoint, QTimer, Qt
 from PySide6.QtGui import (QAction, QBrush, QColor, QFont, QIcon, QImage, QKeySequence,
-                           QPainter, QPixmap, QShortcut)
+                           QPainter, QPixmap, QPolygon, QShortcut)
 from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QDialogButtonBox, QHBoxLayout, QInputDialog,
                                QLabel, QLineEdit, QMainWindow, QMenu,
@@ -157,7 +157,19 @@ class MainWindow(QMainWindow):
         self.banner.setObjectName("Banner")
         bh.addWidget(self.banner_icon)
         bh.addWidget(self.banner, 1)
+        # Sync status at a glance (OneDrive / changed elsewhere / local); click for details.
+        self.sync_btn = QToolButton(self.banner_bar)
+        self.sync_btn.setObjectName("SyncStatus")
+        self.sync_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.sync_btn.setAutoRaise(True)
+        self.sync_btn.clicked.connect(self.show_sync_details)
+        bh.addWidget(self.sync_btn)
         root.addWidget(self.banner_bar)
+        self._sync_state = "ok"
+        self._sync_detail = ""
+        self.session_token = None
+        self._marker_icon = None
+        self._items_by_mode = {}
 
         body = QWidget(self)
         bl = QVBoxLayout(body)
@@ -206,6 +218,10 @@ class MainWindow(QMainWindow):
         sb.clicked.connect(self.open_settings)
         bar.addWidget(sb)
         bl.addLayout(bar)
+        # Says where the next new task will go (the task marked with ▶ in the list).
+        self.add_target_label = QLabel(self)
+        self.add_target_label.setObjectName("AddTarget")
+        bl.addWidget(self.add_target_label)
 
         # ------------- tabs with trees
         self.tabs = QTabWidget(self)
@@ -232,6 +248,12 @@ class MainWindow(QMainWindow):
             tree.toggleDoneRequested.connect(self.toggle_done_selected)
             tree.customContextMenuRequested.connect(
                 lambda pos, t=tree: self.show_context_menu(t, pos))
+        self.active_tree.currentItemChanged.connect(lambda *_: self.update_add_marker())
+        self.active_tree.itemSelectionChanged.connect(self.update_add_marker)
+        self.tabs.currentChanged.connect(lambda *_: self.update_add_marker())
+        self._sync_timer = QTimer(self, interval=15000)
+        self._sync_timer.timeout.connect(self.update_sync_status)
+        self._sync_timer.start()
 
         self.statusBar().showMessage(
             "Double-click Task / Enter: details · F2: edit cell (incl. Task name) · Double-click other cells: edit · Space: done/undone · "
@@ -259,6 +281,7 @@ class MainWindow(QMainWindow):
 
     def apply_settings(self):
         s, c = self.settings, self.settings["colors"]
+        self._marker_icon = None       # redrawn in the current link colour
         title = f"{s['app_name']} - version {APP_VERSION}"   # version always shown, whatever the name
         self.setWindowTitle(title)
         self.banner.setText(title)
@@ -278,6 +301,9 @@ class MainWindow(QMainWindow):
             QLabel#BannerIcon {{ background: transparent; }}
             QLabel#Banner {{ background: transparent; color: {c['banner_fg']};
                 font-size: {s['banner_font_size']}pt; font-weight: bold; }}
+            QToolButton#SyncStatus {{ background: transparent; color: {c['banner_fg']}; border: none;
+                font-weight: bold; padding: 2px 6px; }}
+            QLabel#AddTarget {{ color: {c['window_fg']}; padding: 0px 2px; }}
             QTreeWidget, QListWidget, QTextEdit {{ background: {c['list_bg']}; color: {c['list_fg']};
                 alternate-background-color: {c['alt_bg']};
                 selection-background-color: {c['sel_bg']}; selection-color: {c['sel_fg']}; }}
@@ -384,6 +410,10 @@ class MainWindow(QMainWindow):
                                    else Qt.SortOrder.AscendingOrder)
             else:
                 h.setSortIndicatorShown(False)
+        self._marker_id = None         # items were rebuilt
+        self.update_add_marker()
+        if self.session_token is not None:
+            self.update_sync_status()
 
     def _populate(self, tree: TaskTree, done: bool, needle: str, select_ids):
         tasks, children = self._tasks, self._children
@@ -458,6 +488,7 @@ class MainWindow(QMainWindow):
         tree.verticalScrollBar().setValue(scroll)
         if current_id in id_to_item:
             tree.scrollToItem(id_to_item[current_id])
+        self._items_by_mode[done] = id_to_item
         self._loading = False
 
     def _fill_item(self, item: QTreeWidgetItem, t: dict, done: bool):
@@ -850,6 +881,114 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"{header} set to {shown} on {len(ids)} task(s){extra}", 5000)
 
     # ================================================================ close
+    # ================================================================ new-task marker
+    def update_add_marker(self):
+        """Mark (▶) the task the next new task goes after, and say so under the toolbar."""
+        if not hasattr(self, "add_target_label"):
+            return
+        if self._marker_icon is None:
+            pm = QPixmap(14, 14)
+            pm.fill(Qt.GlobalColor.transparent)
+            p = QPainter(pm)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(self.settings["colors"]["link_fg"]))
+            p.drawPolygon(QPolygon([QPoint(3, 1), QPoint(13, 7), QPoint(3, 13)]))
+            p.end()
+            self._marker_icon = QIcon(pm)
+        target = self._highlighted()
+        items = self._items_by_mode.get(False, {})
+        was = self._loading
+        self._loading = True          # icon changes must not count as edits
+        try:
+            prev = getattr(self, "_marker_id", None)
+            if prev is not None and prev != target and prev in items:
+                try:
+                    items[prev].setIcon(TASK_COL, QIcon())
+                except RuntimeError:
+                    pass              # item already deleted by a refresh
+            if target is not None and target in items:
+                items[target].setIcon(TASK_COL, self._marker_icon)
+            self._marker_id = target
+        finally:
+            self._loading = was
+        if target is not None and target in self._tasks:
+            name = self._tasks[target]["task"]
+            self.add_target_label.setText(
+                f"\u25B6 New tasks go after \u201C{name}\u201D  \u00B7  Ctrl+Enter adds inside it  \u00B7  "
+                "click empty space in the list to add at the end instead")
+        else:
+            self.add_target_label.setText("New tasks go at the end of the list (select a task to add next to it)")
+
+    # ================================================================ sync status
+    def _remember_session(self):
+        st = self.db.get_setting("sync_state") or {}
+        self.session_token = st.get("token")
+
+    def update_sync_status(self):
+        """Sync status at a glance, from the database file on disk and its OneDrive folder."""
+        if not self.db_path or not hasattr(self, "sync_btn"):
+            return
+        disk = cloud.peek_state(self.db_path)
+        copies = cloud.conflict_copies(self.db_path)
+        in_cloud = cloud.is_in_cloud_folder(self.db_path)
+        dev, tok = disk.get("device", ""), disk.get("token")
+        if tok and self.session_token and tok != self.session_token and dev != cloud.DEVICE_NAME:
+            state, text = "changed", f"\u26A0 Changed on {dev}"
+            detail = (f"{dev} saved the task list on {cloud.pretty_time(disk.get('saved_at'))} while it was open "
+                      "here. Reload to see those changes. Anything changed here since then may be lost.")
+        elif disk.get("open") and dev and dev != cloud.DEVICE_NAME:
+            state, text = "open", f"\u26A0 Open on {dev}"
+            detail = f"{dev} opened the task list on {cloud.pretty_time(disk.get('opened_at'))} and hasn't closed it."
+        elif copies:
+            state, text = "conflict", "\u26A0 OneDrive conflict copy"
+            detail = ("OneDrive kept extra copies because the list was changed in two places:\n"
+                      + "\n".join(copies) + "\nOpen one via Settings \u2192 Data to bring tasks back.")
+        elif in_cloud:
+            state, text = "ok", "\u2601 OneDrive \u2713"
+            detail = ("The task list is in your OneDrive folder, so OneDrive uploads every change automatically. "
+                      "The phone app picks it up when you open it.")
+            if disk.get("saved_at") and dev and dev != cloud.DEVICE_NAME:
+                detail += f"\nLast saved by {dev} on {cloud.pretty_time(disk.get('saved_at'))}."
+        else:
+            state, text = "local", "\U0001F4BB Local only"
+            detail = ("The task list is only on this computer. To use it on the phone too: "
+                      "Settings \u2192 Data \u2192 Move my tasks to OneDrive.")
+        self._sync_state, self._sync_detail = state, detail
+        self.sync_btn.setText(text)
+        self.sync_btn.setToolTip(detail + f"\n\n{self.db_path}")
+        warn = state in ("changed", "open", "conflict")
+        self.sync_btn.setProperty("warn", warn)
+        self.sync_btn.setStyleSheet("QToolButton#SyncStatus { color: #ffd54f; }" if warn else "")
+
+    def show_sync_details(self):
+        self.update_sync_status()
+        box = QMessageBox(self)
+        box.setWindowTitle("Sync status")
+        box.setText(self.sync_btn.text())
+        box.setInformativeText(self._sync_detail + f"\n\nFile: {self.db_path}")
+        reload_btn = None
+        if self._sync_state == "changed":
+            reload_btn = box.addButton("Reload now", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(QMessageBox.StandardButton.Close)
+        box.exec()
+        if reload_btn is not None and box.clickedButton() is reload_btn:
+            self.reload_database()
+
+    def reload_database(self):
+        """Reopen the database file (e.g. after the phone saved a newer copy)."""
+        try:
+            self.db.close()
+        except Exception:      # noqa: BLE001 - reopening is what matters
+            pass
+        self.db = Database(self.db_path)
+        cloud.mark_open(self.db, self)
+        self._remember_session()
+        self.settings = merged_settings(self.db.get_setting("app_settings"))
+        self.apply_settings()
+        self.update_sync_status()
+        self.statusBar().showMessage("Reloaded the task list from the file", 5000)
+
     # ================================================================ database file
     def update_db_status(self, previous: str = ""):
         if not hasattr(self, "db_status"):
@@ -889,12 +1028,14 @@ class MainWindow(QMainWindow):
             cloud.mark_open(self.db, self)
             return False
         self.db, self.db_path = new_db, path
+        self._remember_session()
         cfg = cloud.load_config()
         cfg["db_path"] = path
         cloud.save_config(cfg)
         self.settings = merged_settings(self.db.get_setting("app_settings"))
         self.apply_settings()
         self.update_db_status(previous)
+        self.update_sync_status()
         self.statusBar().showMessage(f"Now using {path}", 6000)
         return True
 
@@ -951,6 +1092,8 @@ def main():
             "open it via Settings \u2192 Data \u2192 Open a different database file.")
     win = MainWindow(db, db_path)
     win.update_db_status(previous)
+    win._remember_session()
+    win.update_sync_status()
     win.show()
     rc = app.exec()
     win.db.close()

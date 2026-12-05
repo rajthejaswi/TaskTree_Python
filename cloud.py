@@ -14,7 +14,9 @@ import datetime as _dt
 import glob
 import json
 import os
+import pathlib
 import platform
+import sqlite3
 import uuid
 
 from PySide6.QtWidgets import QMessageBox
@@ -117,6 +119,20 @@ def mark_closed(db):
     st = db.get_setting("sync_state") or {}
     st.update(device=DEVICE_NAME, open=False, saved_at=now_iso(), token=uuid.uuid4().hex)
     db.set_setting("sync_state", st)
+
+
+def peek_state(path: str) -> dict:
+    """Read the sync_state record straight from the file on disk (what OneDrive and other devices see)."""
+    try:
+        uri = pathlib.Path(path).absolute().as_uri() + "?mode=ro"
+        con = sqlite3.connect(uri, uri=True, timeout=1)
+        try:
+            row = con.execute("SELECT value FROM settings WHERE key = 'sync_state'").fetchone()
+        finally:
+            con.close()
+        return json.loads(row[0]) if row and row[0] else {}
+    except (sqlite3.Error, ValueError, OSError):
+        return {}
 
 
 def last_saved_text(db) -> str:
