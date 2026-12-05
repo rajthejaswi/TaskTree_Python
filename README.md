@@ -29,7 +29,7 @@ Python 3.9+ on Windows, macOS or Linux.
 
 **Editing.** Double-click a task's **name** to open its detail window; to rename it in the list, click the name and press **F2**. Double-click any other cell (or press F2) to edit it in place. Realm, Category and Verb use drop-downs. Priority accepts 0.00–99.99, and dates open a calendar. To clear a date, select its text and press Delete. **Enter**, or a double-click on the Task or Info column, opens the detail screen.
 
-**Detail screen.** All fields, plus:
+**Detail screen.** Escape, Cancel or the window's ✕ closes it. If you changed anything, it first asks **Save**, **Discard** or **Keep editing**. All fields, plus:
 - **Notes**: rich text with bold, italic, underline, strike, lists, colours, highlight, size and hyperlinks (Ctrl+click opens a link).
 - **URLs**: unlimited entries, with 5 rows visible and a scrollbar after that. Double-click opens an entry. Add accepts several lines at once.
 - **Attachments**: unlimited files, with 5 rows visible and a scrollbar after that. Add a file with **Add…** or by dragging it in. Files are stored inside the database. Use Open or Save As to get them back out.

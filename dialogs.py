@@ -471,6 +471,7 @@ class DetailDialog(QDialog):
         self.setMinimumWidth(chars_width(self.url_list, 100) + 160)
         self.resize(max(self.minimumWidth(), chars_width(self, 120)), 760)
         self.task.setFocus()
+        self._baseline = self._snapshot()       # to tell whether anything changed
 
     # ---- helpers
     def _rows_height(self, lw: QListWidget) -> int:
@@ -609,6 +610,38 @@ class DetailDialog(QDialog):
             return
         for it in items:
             self.att_list.takeItem(self.att_list.row(it))
+
+    # ---- unsaved changes
+    def _snapshot(self):
+        """Everything the user can change, to compare against when closing."""
+        atts = [self.att_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.att_list.count())]
+        return (
+            self.context.currentText().strip(), self.priority.priority(), self.category.currentText().strip(),
+            self.task.text().strip(), self.verb.currentText().strip(), self.followup.iso(),
+            self.complete_by.iso(), self.assigned.text().strip(), self.notes.html(),
+            tuple(self.url_list.item(i).text() for i in range(self.url_list.count())),
+            tuple((a.get("id"), a.get("filename")) for a in atts if a),
+        )
+
+    def reject(self):
+        """Escape, Cancel or the window's X: ask Save / Discard only if something changed."""
+        if getattr(self, "_baseline", None) is not None and self._snapshot() != self._baseline:
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Question)
+            box.setWindowTitle("Unsaved changes")
+            box.setText("You've changed this task.")
+            box.setInformativeText("Save the changes, or discard them?")
+            save = box.addButton("Save", QMessageBox.ButtonRole.AcceptRole)
+            discard = box.addButton("Discard", QMessageBox.ButtonRole.DestructiveRole)
+            box.addButton("Keep editing", QMessageBox.ButtonRole.RejectRole)
+            box.setDefaultButton(save)
+            box.exec()
+            if box.clickedButton() is save:
+                self._save()             # closes the window when the save succeeds
+                return
+            if box.clickedButton() is not discard:
+                return                   # keep editing (also what Escape does here)
+        super().reject()
 
     # ---- save
     def _save(self):
