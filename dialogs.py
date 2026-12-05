@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
                                QWidget)
 
 import cloud
+from version import APP_VERSION
 from widgets import (ICON_ATTACH as ICON_ATT, FileDropList, NullableDateEdit,
                      PrioritySpin, make_lookup_combo)
 
@@ -743,6 +744,7 @@ class SettingsDialog(QDialog):
         fl = QFormLayout(gen)
         self.app_name = QLineEdit(s["app_name"])
         fl.addRow("Application name (top banner):", self.app_name)
+        fl.addRow("", QLabel(f"The banner always adds \u201c- version {APP_VERSION}\u201d after the name."))
         self.banner_size = QSpinBox()
         self.banner_size.setRange(8, 40)
         self.banner_size.setValue(s["banner_font_size"])

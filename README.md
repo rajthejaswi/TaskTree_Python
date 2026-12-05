@@ -113,3 +113,9 @@ Safety checks:
 - The database uses a single-file journal mode, so OneDrive never syncs it half-written.
 
 The location is saved in `~/.tasklist_config.json`. `python main.py --db PATH` still overrides it.
+
+## Version number
+
+The banner and window title show the version after the name, e.g. **My Task List - version 7**.
+It comes from `version.py` (not from Settings), so every computer running the same code shows the
+same number. Each change pushed to GitHub increases it by 1.

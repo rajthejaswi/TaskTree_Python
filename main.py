@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QVBoxLayout, QWidget)
 
 import cloud
+from version import APP_VERSION
 from db import Database
 from dialogs import DetailDialog, SettingsDialog, merged_settings
 from widgets import (CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
@@ -258,8 +259,9 @@ class MainWindow(QMainWindow):
 
     def apply_settings(self):
         s, c = self.settings, self.settings["colors"]
-        self.setWindowTitle(s["app_name"])
-        self.banner.setText(s["app_name"])
+        title = f"{s['app_name']} - version {APP_VERSION}"   # version always shown, whatever the name
+        self.setWindowTitle(title)
+        self.banner.setText(title)
         icon_px = int(s["banner_font_size"] * 1.9)
         self.banner_icon.setPixmap(banner_pixmap(icon_px, c["banner_fg"], self.devicePixelRatioF()))
         QApplication.setWindowIcon(app_icon())
