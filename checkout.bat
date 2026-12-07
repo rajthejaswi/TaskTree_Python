@@ -1,4 +1,4 @@
-REM git clone https://github.com/rajthejaswi/TaskList_Python.git 
+git init
+git remote add origin https://github.com/rajthejaswi/TaskTree_Python.git
 git fetch origin
-git checkout -f main
-git reset --hard origin/main
+git checkout -f -b main origin/main
