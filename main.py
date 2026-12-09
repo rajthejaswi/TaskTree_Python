@@ -10,7 +10,7 @@ import os
 import shutil
 import sys
 
-from PySide6.QtCore import QByteArray, QDate, QItemSelectionModel, QPoint, QTimer, Qt
+from PySide6.QtCore import QByteArray, QDate, QTime, QItemSelectionModel, QPoint, QTimer, Qt
 from PySide6.QtGui import (QAction, QBrush, QColor, QFont, QIcon, QImage, QKeySequence,
                            QPainter, QPixmap, QPolygon, QShortcut)
 from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
@@ -24,7 +24,7 @@ import cloud
 from version import APP_VERSION
 from db import Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
-from widgets import (CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
+from widgets import (TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
                      ICON_LINKS, ICON_NOTES, ID_ROLE, INFO_COL, RAW_ROLE,
                      TASK_COL, TaskDelegate, TaskTree, format_value)
 
@@ -372,6 +372,8 @@ class MainWindow(QMainWindow):
                 return None
             if key == "priority":
                 return float(v)
+            if key in TIME_KEYS:   # date, then time (no time sorts first within the day)
+                return f"{v} {t.get(TIME_KEYS[key]) or ''}"
             return str(v).casefold()
         return keyf
 
@@ -442,6 +444,7 @@ class MainWindow(QMainWindow):
         if needle:
             def matches(t):
                 hay = " ".join(str(t.get(k) or "") for k, _, _ in COLUMNS if k != "info")
+                hay += " " + " ".join(t.get(k) or "" for k in TIME_KEYS.values())
                 return needle in (hay + " " + (t["notes_plain"] or "")).casefold()
 
             def visit(tid):
@@ -514,7 +517,10 @@ class MainWindow(QMainWindow):
                 continue
             raw = t.get(key)
             item.setData(col, RAW_ROLE, raw)
-            item.setText(col, format_value(key, raw, fmt))
+            text = format_value(key, raw, fmt)
+            if key in TIME_KEYS and raw and t.get(TIME_KEYS[key]):
+                text += " " + t[TIME_KEYS[key]]
+            item.setText(col, text)
         item.setTextAlignment(COL_INDEX["priority"],
                               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         item.setToolTip(TASK_COL, t["task"])
@@ -542,10 +548,11 @@ class MainWindow(QMainWindow):
                                 f"\nSubtask of (active): {self._tasks[t['parent_id']]['task']}")
         else:
             today = QDate.currentDate().toString("yyyy-MM-dd")
-            if t["complete_by"] and t["complete_by"] < today:
+            now_hm = QTime.currentTime().toString("HH:mm")
+            if deadline_overdue(t, today, now_hm):
                 item.setForeground(COL_INDEX["complete_by"], QBrush(QColor(c["overdue_fg"])))
                 item.setForeground(TASK_COL, QBrush(QColor(c["overdue_fg"])))
-            if t["followup"] and t["followup"] <= today:
+            if nextdue_reached(t, today, now_hm):
                 item.setForeground(COL_INDEX["followup"], QBrush(QColor(c["followup_fg"])))
 
     # ================================================================ events
@@ -572,8 +579,10 @@ class MainWindow(QMainWindow):
         raw = item.data(col, RAW_ROLE)
         if self._tasks.get(tid, {}).get(key) == raw:
             return
-        self.db.update_task(tid, **{key: raw})
+        extra = {TIME_KEYS[key]: ""} if key in TIME_KEYS and not raw else {}
+        self.db.update_task(tid, **{key: raw}, **extra)
         self._tasks[tid][key] = raw
+        self._tasks[tid].update(extra)
         self._schedule_refresh()
 
     def _schedule_refresh(self):
@@ -845,6 +854,10 @@ class MainWindow(QMainWindow):
             sub.addAction("Pick a date…").triggered.connect(
                 lambda: self._ask_date(tree, ids, key, title, c if isinstance(c, str) else ""))
             sub.addAction("(Clear)").triggered.connect(lambda: self.bulk_set(tree, ids, key, ""))
+            sub.addSeparator()
+            sub.addAction("Set time…").triggered.connect(lambda: self._ask_time(tree, ids, key, title))
+            sub.addAction("Clear time").triggered.connect(
+                lambda: self.bulk_set(tree, ids, TIME_KEYS[key], ""))
 
         date_menu("Set NextDue", "followup")
         date_menu("Set Deadline", "complete_by")
@@ -857,6 +870,28 @@ class MainWindow(QMainWindow):
                                        float(cur) if cur not in (None, "") else 1.0, 0.0, 99.99, 2)
         if ok:
             self.bulk_set(tree, ids, "priority", round(v, 2))
+
+    def _ask_time(self, tree, ids, key, title):
+        tkey, name = TIME_KEYS[key], title.replace("Set ", "")
+        cur = self._tasks[ids[0]].get(tkey) or ""
+        while True:
+            text, ok = QInputDialog.getText(self, f"{name} time", "Time (24-hour hh:mm, e.g. 14:30):", text=cur)
+            if not ok:
+                return
+            v = normalize_time(text)
+            if v is not None:
+                break
+            QMessageBox.warning(self, f"{name} time", f"'{text}' isn't a time. Use hh:mm, e.g. 09:00 or 17:30.")
+            cur = text
+        with_date = [i for i in ids if self._tasks[i].get(key)]
+        if not with_date:
+            QMessageBox.information(self, f"{name} time", f"Set a {name} date first: a time needs a date.")
+            return
+        self.bulk_set(tree, with_date, tkey, v)
+        if len(with_date) < len(ids):
+            self.statusBar().showMessage(
+                f"{name} time set on {len(with_date)} task(s); {len(ids) - len(with_date)} "
+                f"skipped because they have no {name} date", 6000)
 
     def _ask_date(self, tree, ids, key, title, start):
         iso = pick_date(self, title, start)
@@ -887,11 +922,22 @@ class MainWindow(QMainWindow):
                         targets.append(d)
             for tid in targets:
                 self.db.update_task(tid, context=realm)
+        n = len(changes) + (realm is not None)
+        times = {}
+        for dkey, tkey in TIME_KEYS.items():
+            tm = changes.pop(tkey, None)
+            if changes.get(dkey) == "":
+                changes[tkey] = ""              # clearing the date clears the time
+            elif tm is not None:
+                times[dkey] = (tkey, tm)
         if changes:
             for tid in ids:
                 self.db.update_task(tid, **changes)
+        for dkey, (tkey, tm) in times.items():  # a time only goes on tasks that have a date
+            for tid in ids:
+                if self.db.get_task(tid).get(dkey):
+                    self.db.update_task(tid, **{tkey: tm})
         self.refresh(select_ids=ids, tree_for_select=tree)
-        n = len(changes) + (realm is not None)
         self.statusBar().showMessage(f"Updated {n} field(s) on {len(ids)} task(s)", 5000)
 
     def bulk_set(self, tree, ids, key, value, with_subtasks=False):
@@ -904,10 +950,12 @@ class MainWindow(QMainWindow):
                     if d not in seen:
                         seen.add(d)
                         targets.append(d)
+        extra = {TIME_KEYS[key]: ""} if key in TIME_KEYS and not value else {}
         for tid in targets:
-            self.db.update_task(tid, **{key: value})
+            self.db.update_task(tid, **{key: value}, **extra)
         self.refresh(select_ids=ids, tree_for_select=tree)
-        header = COLUMNS[COL_INDEX[key]][1]
+        time_of = {v: k for k, v in TIME_KEYS.items()}
+        header = (COLUMNS[COL_INDEX[time_of[key]]][1] + " time") if key in time_of else COLUMNS[COL_INDEX[key]][1]
         extra = f" (incl. {len(targets) - len(ids)} subtask(s))" if len(targets) > len(ids) else ""
         shown = format_value(key, value, self.settings["date_format"]) or "blank"
         self.statusBar().showMessage(f"{header} set to {shown} on {len(ids)} task(s){extra}", 5000)

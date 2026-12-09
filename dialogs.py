@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
 import cloud
 from version import APP_VERSION
 from widgets import (ICON_ATTACH as ICON_ATT, FileDropList, NullableDateEdit,
-                     PrioritySpin, make_lookup_combo)
+                     PrioritySpin, TIME_KEYS, TimeEdit, make_lookup_combo)
 
 DEFAULT_SETTINGS = {
     "app_name": "My Task List",
@@ -350,6 +350,7 @@ class BulkEditDialog(QDialog):
         form = QFormLayout()
         root.addLayout(form)
         self.mixed: dict[str, bool] = {}
+        self.times: dict[str, TimeEdit] = {}
         self.fields: dict[str, QWidget] = {}
 
         def mark(key):
@@ -389,6 +390,17 @@ class BulkEditDialog(QDialog):
             b.setToolTip("Clear this date on all selected tasks")
             b.clicked.connect(de.clear_date)
             b.clicked.connect(lambda _=False, de=de: de.setSpecialValueText(" "))
+            tkey = TIME_KEYS[key]
+            tval, tmixed = common(tkey)
+            te = TimeEdit(w, tval)
+            if tmixed:
+                te.setPlaceholderText(self.MIXED)
+            te.textEdited.connect(mark(tkey))
+            b.clicked.connect(te.clear)
+            b.clicked.connect(mark(tkey))
+            b.setToolTip("Clear this date and time on all selected tasks")
+            h.addWidget(te)
+            self.times[tkey] = te
             h.addWidget(b)
             form.addRow(label, w)
             self.fields[key], self.mixed[key] = de, mixed
@@ -409,14 +421,25 @@ class BulkEditDialog(QDialog):
         root.addWidget(note)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Save
                               | QDialogButtonBox.StandardButton.Cancel, self)
-        bb.accepted.connect(self.accept)
+        bb.accepted.connect(self._ok)
         bb.rejected.connect(self.reject)
         root.addWidget(bb)
         self.setMinimumWidth(chars_width(self, 50))
 
+    def _ok(self):
+        for tkey, te in self.times.items():
+            if tkey in self._dirty and te.time() is None:
+                QMessageBox.warning(self, "Time", "Type the time as hh:mm (24-hour), e.g. 09:00 or 17:30.")
+                te.setFocus()
+                return
+        self.accept()
+
     def changes(self) -> dict:
         """The fields the user changed, with their new values."""
         out = {}
+        for tkey, te in self.times.items():
+            if tkey in self._dirty:
+                out[tkey] = te.time() or ""
         for key, w in self.fields.items():
             if key in ("followup", "complete_by"):
                 if w._touched:            # picked a date, typed one, or pressed ✕
@@ -469,8 +492,10 @@ class DetailDialog(QDialog):
         self.task.setPlaceholderText("What needs to be done?")
         self.followup = NullableDateEdit(self, s["date_format"])
         self.followup.set_iso(t.get("followup", ""))
+        self.followup_time = TimeEdit(self, t.get("followup_time", ""))
         self.complete_by = NullableDateEdit(self, s["date_format"])
         self.complete_by.set_iso(t.get("complete_by", ""))
+        self.complete_by_time = TimeEdit(self, t.get("complete_by_time", ""))
         self.assigned = QLineEdit(t.get("assigned_to", ""), self)
         comp = QCompleter(self.db.distinct_values("assigned_to"), self.assigned)
         comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
@@ -481,16 +506,20 @@ class DetailDialog(QDialog):
             l.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             return l
 
-        def date_box(edit):
+        def date_box(edit, time_edit=None):
             w = QWidget(self)
             h = QHBoxLayout(w)
             h.setContentsMargins(0, 0, 0, 0)
             h.setSpacing(2)
             h.addWidget(edit, 1)
+            if time_edit is not None:      # optional hh:mm next to the date
+                h.addWidget(time_edit)
             b = QToolButton(w)
             b.setText("✕")
-            b.setToolTip("Clear date")
+            b.setToolTip("Clear date" + (" and time" if time_edit is not None else ""))
             b.clicked.connect(edit.clear_date)
+            if time_edit is not None:
+                b.clicked.connect(time_edit.clear)
             h.addWidget(b)
             return w
 
@@ -505,9 +534,9 @@ class DetailDialog(QDialog):
         grid.addWidget(lab("Task"), 1, 0)
         grid.addWidget(self.task, 1, 1, 1, 7)
         grid.addWidget(lab("NextDue"), 2, 0)
-        grid.addWidget(date_box(self.followup), 2, 1)
+        grid.addWidget(date_box(self.followup, self.followup_time), 2, 1)
         grid.addWidget(lab("Deadline"), 2, 2)
-        grid.addWidget(date_box(self.complete_by), 2, 3)
+        grid.addWidget(date_box(self.complete_by, self.complete_by_time), 2, 3)
         grid.addWidget(lab("Assigned"), 2, 4)
         grid.addWidget(self.assigned, 2, 5, 1, 3)
         for c in (1, 3, 5, 7):
@@ -731,7 +760,9 @@ class DetailDialog(QDialog):
         return (
             self.context.currentText().strip(), self.priority.priority(), self.category.currentText().strip(),
             self.task.text().strip(), self.verb.currentText().strip(), self.followup.iso(),
-            self.complete_by.iso(), self.assigned.text().strip(), self.notes.html(),
+            self.followup_time.text().strip(),
+            self.complete_by.iso(), self.complete_by_time.text().strip(),
+            self.assigned.text().strip(), self.notes.html(),
             tuple(self.url_list.item(i).text() for i in range(self.url_list.count())),
             tuple((a.get("id"), a.get("filename")) for a in atts if a),
         )
@@ -763,6 +794,20 @@ class DetailDialog(QDialog):
             QMessageBox.warning(self, "Task", "Please enter the task description.")
             self.task.setFocus()
             return
+        times = {}
+        for label, date_ed, time_ed, tkey in (("NextDue", self.followup, self.followup_time, "followup_time"),
+                                             ("Deadline", self.complete_by, self.complete_by_time, "complete_by_time")):
+            tm = time_ed.time()
+            if tm is None:
+                QMessageBox.warning(self, f"{label} time", "Type the time as hh:mm (24-hour), e.g. 09:00 or 17:30.")
+                time_ed.setFocus()
+                return
+            if tm and not date_ed.iso():
+                QMessageBox.warning(self, f"{label} time", f"A {label} time needs a {label} date. Pick a date, "
+                                    "or clear the time.")
+                date_ed.setFocus()
+                return
+            times[tkey] = tm
         fields = {
             "context": self.context.currentText().strip(),
             "priority": self.priority.priority(),
@@ -771,6 +816,7 @@ class DetailDialog(QDialog):
             "verb": self.verb.currentText().strip(),
             "followup": self.followup.iso(),
             "complete_by": self.complete_by.iso(),
+            **times,
             "assigned_to": self.assigned.text().strip(),
             "notes_html": self.notes.html(),
             "notes_plain": self.notes.plain(),

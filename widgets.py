@@ -1,6 +1,8 @@
 """Shared widgets: column definitions, nullable editors, the task tree."""
 from __future__ import annotations
 
+import re
+
 from PySide6.QtCore import QDate, QEvent, QObject, QTimer, Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter,
                                QDateEdit, QDoubleSpinBox, QLineEdit,
@@ -14,8 +16,8 @@ COLUMNS = [
     ("category", "Category", 85),
     ("task", "Task", 380),
     ("verb", "Verb", 85),
-    ("followup", "NextDue", 92),
-    ("complete_by", "Deadline", 92),
+    ("followup", "NextDue", 120),
+    ("complete_by", "Deadline", 120),
     ("assigned_to", "Assigned", 110),
     ("info", "Info", 120),
 ]
@@ -23,6 +25,7 @@ COL_INDEX = {k: i for i, (k, _, _) in enumerate(COLUMNS)}
 TASK_COL = COL_INDEX["task"]
 INFO_COL = COL_INDEX["info"]
 DATE_KEYS = ("followup", "complete_by")
+TIME_KEYS = {"followup": "followup_time", "complete_by": "complete_by_time"}   # optional hh:mm per date
 LOOKUP_KEYS = ("context", "category", "verb")
 
 ID_ROLE = Qt.ItemDataRole.UserRole
@@ -43,6 +46,40 @@ def iso_to_qdate(s: str) -> QDate | None:
         return None
     d = QDate.fromString(s, Qt.DateFormat.ISODate)
     return d if d.isValid() else None
+
+
+def normalize_time(text: str) -> str | None:
+    """'9:05'/'09:05'/'0905' -> '09:05'; '' -> ''; anything invalid -> None."""
+    t = (text or "").strip()
+    if not t:
+        return ""
+    m = re.fullmatch(r"(\d{1,2}):?(\d{2})", t)
+    if not m:
+        return None
+    h, mi = int(m.group(1)), int(m.group(2))
+    if h > 23 or mi > 59:
+        return None
+    return f"{h:02d}:{mi:02d}"
+
+
+def deadline_overdue(t: dict, today: str, now_hm: str) -> bool:
+    """Past its Deadline: an earlier date, or today with a time that has passed."""
+    d = t.get("complete_by") or ""
+    if not d:
+        return False
+    if d < today:
+        return True
+    tm = t.get("complete_by_time") or ""
+    return d == today and bool(tm) and tm < now_hm
+
+
+def nextdue_reached(t: dict, today: str, now_hm: str) -> bool:
+    """NextDue has arrived: an earlier date, today with no time, or today at/after its time."""
+    d = t.get("followup") or ""
+    if not d or d > today:
+        return False
+    tm = t.get("followup_time") or ""
+    return d < today or not tm or tm <= now_hm
 
 
 def format_value(key: str, raw, date_fmt: str) -> str:
@@ -180,6 +217,27 @@ def make_lookup_combo(parent, items, current=""):
     cb.setCurrentText(current or "")
     cb.completer().setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
     return cb
+
+
+class TimeEdit(QLineEdit):
+    """Optional time of day, typed as hh:mm (24-hour). Blank means no time."""
+
+    def __init__(self, parent=None, value: str = ""):
+        super().__init__(value or "", parent)
+        self.setPlaceholderText("hh:mm")
+        self.setToolTip("Optional time, 24-hour hh:mm (e.g. 14:30). Leave blank for no time.")
+        self.setMaxLength(5)
+        self.setFixedWidth(self.fontMetrics().horizontalAdvance("00:00") + 24)
+        self.editingFinished.connect(self._tidy)
+
+    def _tidy(self):
+        v = normalize_time(self.text())
+        if v is not None and v != self.text():
+            self.setText(v)
+
+    def time(self) -> str | None:
+        """'HH:MM', '' for none, or None if what's typed isn't a valid time."""
+        return normalize_time(self.text())
 
 
 # --------------------------------------------------------------- delegate

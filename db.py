@@ -21,7 +21,9 @@ CREATE TABLE IF NOT EXISTS tasks (
     task          TEXT    NOT NULL DEFAULT '',
     verb          TEXT    NOT NULL DEFAULT '',
     followup      TEXT    NOT NULL DEFAULT '',
+    followup_time TEXT    NOT NULL DEFAULT '',   -- optional NextDue time, 'HH:MM' (24-hour)
     complete_by   TEXT    NOT NULL DEFAULT '',
+    complete_by_time TEXT NOT NULL DEFAULT '',   -- optional Deadline time, 'HH:MM' (24-hour)
     assigned_to   TEXT    NOT NULL DEFAULT '',
     notes_html    TEXT    NOT NULL DEFAULT '',
     notes_plain   TEXT    NOT NULL DEFAULT '',
@@ -68,7 +70,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 # Editable task fields, in display order.
 TASK_FIELDS = ["context", "priority", "category", "task", "verb",
-               "followup", "complete_by", "assigned_to"]
+               "followup", "complete_by", "assigned_to", "followup_time", "complete_by_time"]
 _UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded"}
 
 # lookup kind -> task column it feeds
@@ -96,11 +98,24 @@ class Database:
         # to the Android app (WAL mode keeps recent changes in separate -wal/-shm files).
         self.conn.execute("PRAGMA journal_mode = DELETE")
         self.conn.executescript(SCHEMA)
+        self._migrate()
         self._seed()
         self.conn.commit()
 
     def close(self):
         self.conn.close()
+
+    # --------------------------------------------------------------- migrate
+    # Columns added after the first release. Same list in the Android app (TaskDb.kt),
+    # so whichever app opens an older database first adds them.
+    ADDED_COLUMNS = {"followup_time": "TEXT NOT NULL DEFAULT ''",
+                     "complete_by_time": "TEXT NOT NULL DEFAULT ''"}
+
+    def _migrate(self):
+        have = {r[1] for r in self.conn.execute("PRAGMA table_info(tasks)")}
+        for col, decl in self.ADDED_COLUMNS.items():
+            if col not in have:
+                self.conn.execute(f"ALTER TABLE tasks ADD COLUMN {col} {decl}")
 
     # ------------------------------------------------------------------ seed
     def _seed(self):
@@ -116,7 +131,7 @@ class Database:
         """All tasks (without the notes HTML) plus URL/attachment counts."""
         rows = self.conn.execute(
             """SELECT t.id, t.parent_id, t.position, t.context, t.priority,
-                      t.category, t.task, t.verb, t.followup, t.complete_by,
+                      t.category, t.task, t.verb, t.followup, t.followup_time, t.complete_by, t.complete_by_time,
                       t.assigned_to, t.notes_plain, t.done, t.expanded,
                       t.completed_at,
                       (SELECT COUNT(*) FROM urls u WHERE u.task_id = t.id) AS n_urls,
