@@ -45,6 +45,8 @@ Python 3.9+ on Windows, macOS or Linux.
 
 A tick shows the current value when all selected tasks share it. Right-clicking a task outside the selection acts on that task alone.
 
+**Editing several tasks at once.** Select two or more tasks and press **Enter** or **F2**. A form opens with Realm, Category, Verb, Priority, NextDue, Deadline and Assigned. A field shows its value when all the selected tasks share it, or *(mixed)* when they differ. Only the fields you change are saved, to every selected task; the rest keep each task's own value. Use ✕ to clear a date on all of them. Changing Realm also changes it on their subtasks. Task name, notes, URLs and attachments aren't in this form, because they belong to each task. With a single task selected, Enter still opens its detail screen.
+
 **Info column.** 📝 n = lines of notes, 🔗 n = URLs, 📎 n = attachments.
 
 The labels changed in this version, but the database columns did not (`context`, `followup`, `complete_by`, `assigned_to`), so existing databases and the phone app keep working.

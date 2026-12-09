@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
 import cloud
 from version import APP_VERSION
 from db import Database
-from dialogs import DetailDialog, SettingsDialog, merged_settings
+from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
 from widgets import (CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
                      ICON_LINKS, ICON_NOTES, ID_ROLE, INFO_COL, RAW_ROLE,
                      TASK_COL, TaskDelegate, TaskTree, format_value)
@@ -245,6 +245,7 @@ class MainWindow(QMainWindow):
             tree.dropRequested.connect(self.on_drop)
             tree.deleteRequested.connect(self.delete_selected)
             tree.detailsRequested.connect(self.open_details)
+            tree.bulkEditRequested.connect(self.bulk_edit)
             tree.toggleDoneRequested.connect(self.toggle_done_selected)
             tree.customContextMenuRequested.connect(
                 lambda pos, t=tree: self.show_context_menu(t, pos))
@@ -862,6 +863,37 @@ class MainWindow(QMainWindow):
         if iso:
             self.bulk_set(tree, ids, key, iso)
 
+    def bulk_edit(self):
+        """Enter / F2 with several tasks selected: edit their shared fields at once."""
+        tree = self.current_tree()
+        ids = [i for i in (it.data(0, ID_ROLE) for it in tree.selectedItems()) if i in self._tasks]
+        if len(ids) < 2:
+            return self.open_details()
+        dlg = BulkEditDialog(self, [self._tasks[i] for i in ids])
+        if not dlg.exec():
+            return
+        changes = dlg.changes()
+        if not changes:
+            self.statusBar().showMessage("Nothing changed", 3000)
+            return
+        realm = changes.pop("context", None)
+        targets = list(ids)
+        if realm is not None:
+            seen = set(ids)
+            for tid in ids:
+                for d in self.db.descendants(tid):
+                    if d not in seen:
+                        seen.add(d)
+                        targets.append(d)
+            for tid in targets:
+                self.db.update_task(tid, context=realm)
+        if changes:
+            for tid in ids:
+                self.db.update_task(tid, **changes)
+        self.refresh(select_ids=ids, tree_for_select=tree)
+        n = len(changes) + (realm is not None)
+        self.statusBar().showMessage(f"Updated {n} field(s) on {len(ids)} task(s)", 5000)
+
     def bulk_set(self, tree, ids, key, value, with_subtasks=False):
         """Set one field on the given tasks (and, for Realm, all their subtasks)."""
         targets = list(ids)
@@ -908,7 +940,10 @@ class MainWindow(QMainWindow):
                 except RuntimeError:
                     pass              # item already deleted by a refresh
             if target is not None and target in items:
-                items[target].setIcon(TASK_COL, self._marker_icon)
+                try:
+                    items[target].setIcon(TASK_COL, self._marker_icon)
+                except RuntimeError:
+                    pass              # list is being rebuilt; refresh() sets the marker again
             self._marker_id = target
         finally:
             self._loading = was

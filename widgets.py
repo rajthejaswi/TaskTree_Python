@@ -140,6 +140,12 @@ class NullableDateEdit(QDateEdit):
                 self.lineEdit().selectedText() == self.lineEdit().text():
             self.clear_date()
             return
+        if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Escape,
+                       Qt.Key.Key_Tab, Qt.Key.Key_Backtab):   # Enter = Save, not a date change
+            was = self._touched
+            super().keyPressEvent(e)
+            self._touched = was
+            return
         self._touched = True
         super().keyPressEvent(e)
 
@@ -256,6 +262,7 @@ class TaskTree(QTreeWidget):
     deleteRequested = Signal()
     detailsRequested = Signal()
     toggleDoneRequested = Signal()
+    bulkEditRequested = Signal()                # Enter / F2 with several tasks selected
 
     def __init__(self, done_mode: bool, parent=None):
         super().__init__(parent)
@@ -326,6 +333,10 @@ class TaskTree(QTreeWidget):
         if ctrl and key in arrows:
             if not self.done_mode:
                 self.moveRequested.emit(arrows[key])
+            return
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_F2) and \
+                len(self.selectedItems()) > 1:
+            self.bulkEditRequested.emit()
             return
         if key == Qt.Key.Key_Delete:
             self.deleteRequested.emit()

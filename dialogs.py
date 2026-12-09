@@ -320,6 +320,119 @@ class NotesPanel(QWidget):
         return self.edit.toPlainText().strip()
 
 
+# ====================================================================== bulk edit
+class BulkEditDialog(QDialog):
+    """Edit the shared fields of several tasks at once.
+
+    Each field shows the value when every selected task has the same one, or
+    "(mixed)" when they differ. Only the fields you change are saved, to all
+    the tasks. Task name, notes, URLs and attachments are not offered here.
+    """
+    MIXED = "(mixed)"
+
+    def __init__(self, win, tasks: list[dict]):
+        super().__init__(win)
+        self.win = win
+        self.db = win.db
+        s = win.settings
+        self.setWindowTitle(f"Edit {len(tasks)} tasks")
+        self._dirty: set[str] = set()
+
+        def common(key):
+            vals = {("" if t.get(key) in (None, "") else t.get(key)) for t in tasks}
+            return (vals.pop(), False) if len(vals) == 1 else ("", True)
+
+        root = QVBoxLayout(self)
+        head = QLabel(f"Changes apply to all {len(tasks)} selected tasks. "
+                      f"Fields you leave alone keep each task's own value.", self)
+        head.setWordWrap(True)
+        root.addWidget(head)
+        form = QFormLayout()
+        root.addLayout(form)
+        self.mixed: dict[str, bool] = {}
+        self.fields: dict[str, QWidget] = {}
+
+        def mark(key):
+            return lambda *_: self._dirty.add(key)
+
+        for key, label in (("context", "Realm"), ("category", "Category"), ("verb", "Verb")):
+            val, mixed = common(key)
+            cb = make_lookup_combo(self, self.db.get_lookup(key), val)
+            if mixed:
+                cb.lineEdit().setPlaceholderText(self.MIXED)
+            cb.currentTextChanged.connect(mark(key))
+            form.addRow(label, cb)
+            self.fields[key], self.mixed[key] = cb, mixed
+
+        val, mixed = common("priority")
+        self.priority = PrioritySpin(self)
+        self.priority.set_priority(val)
+        if mixed:
+            self.priority.setSpecialValueText(self.MIXED)
+        self.priority.valueChanged.connect(mark("priority"))
+        form.addRow("Priority", self.priority)
+        self.fields["priority"], self.mixed["priority"] = self.priority, mixed
+
+        for key, label in (("followup", "NextDue"), ("complete_by", "Deadline")):
+            val, mixed = common(key)
+            de = NullableDateEdit(self, s["date_format"])
+            de.set_iso(val)
+            if mixed:
+                de.setSpecialValueText(self.MIXED)
+            w = QWidget(self)
+            h = QHBoxLayout(w)
+            h.setContentsMargins(0, 0, 0, 0)
+            h.setSpacing(2)
+            h.addWidget(de, 1)
+            b = QToolButton(w)
+            b.setText("✕")
+            b.setToolTip("Clear this date on all selected tasks")
+            b.clicked.connect(de.clear_date)
+            b.clicked.connect(lambda _=False, de=de: de.setSpecialValueText(" "))
+            h.addWidget(b)
+            form.addRow(label, w)
+            self.fields[key], self.mixed[key] = de, mixed
+
+        val, mixed = common("assigned_to")
+        self.assigned = QLineEdit(val, self)
+        if mixed:
+            self.assigned.setPlaceholderText(self.MIXED)
+        comp = QCompleter(self.db.distinct_values("assigned_to"), self.assigned)
+        comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.assigned.setCompleter(comp)
+        self.assigned.textEdited.connect(mark("assigned_to"))
+        form.addRow("Assigned", self.assigned)
+        self.fields["assigned_to"], self.mixed["assigned_to"] = self.assigned, mixed
+
+        note = QLabel("Changing Realm also changes it on the subtasks.", self)
+        note.setStyleSheet("color: gray;")
+        root.addWidget(note)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Save
+                              | QDialogButtonBox.StandardButton.Cancel, self)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        root.addWidget(bb)
+        self.setMinimumWidth(chars_width(self, 50))
+
+    def changes(self) -> dict:
+        """The fields the user changed, with their new values."""
+        out = {}
+        for key, w in self.fields.items():
+            if key in ("followup", "complete_by"):
+                if w._touched:            # picked a date, typed one, or pressed ✕
+                    out[key] = w.iso()
+                continue
+            if key not in self._dirty:
+                continue
+            if key == "priority":
+                out[key] = w.priority()
+            elif key == "assigned_to":
+                out[key] = w.text().strip()
+            else:
+                out[key] = w.currentText().strip()
+        return out
+
+
 # ====================================================================== detail
 class DetailDialog(QDialog):
     VISIBLE_ROWS = 5
