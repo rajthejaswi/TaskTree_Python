@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS urls (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     task_id   INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
     position  INTEGER NOT NULL DEFAULT 0,
-    url       TEXT    NOT NULL
+    url       TEXT    NOT NULL,
+    title     TEXT    NOT NULL DEFAULT ''    -- optional name shown as the link text
 );
 CREATE INDEX IF NOT EXISTS ix_urls_task ON urls(task_id, position);
 
@@ -51,7 +52,8 @@ CREATE TABLE IF NOT EXISTS attachments (
     filename  TEXT    NOT NULL,
     size      INTEGER NOT NULL DEFAULT 0,
     data      BLOB,
-    added_at  TEXT
+    added_at  TEXT,
+    title     TEXT    NOT NULL DEFAULT ''    -- optional name shown instead of the file name
 );
 CREATE INDEX IF NOT EXISTS ix_att_task ON attachments(task_id, position);
 
@@ -113,12 +115,16 @@ class Database:
     ADDED_COLUMNS = {"followup_time": "TEXT NOT NULL DEFAULT ''",
                      "complete_by_time": "TEXT NOT NULL DEFAULT ''",
                      "status": "TEXT NOT NULL DEFAULT ''"}
+    # Same idea for the other tables.
+    ADDED_TABLE_COLUMNS = {"urls": {"title": "TEXT NOT NULL DEFAULT ''"},
+                           "attachments": {"title": "TEXT NOT NULL DEFAULT ''"}}
 
     def _migrate(self):
-        have = {r[1] for r in self.conn.execute("PRAGMA table_info(tasks)")}
-        for col, decl in self.ADDED_COLUMNS.items():
-            if col not in have:
-                self.conn.execute(f"ALTER TABLE tasks ADD COLUMN {col} {decl}")
+        for table, cols in (("tasks", self.ADDED_COLUMNS), *self.ADDED_TABLE_COLUMNS.items()):
+            have = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
+            for col, decl in cols.items():
+                if col not in have:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
     # ------------------------------------------------------------------ seed
     def _seed(self):
@@ -298,21 +304,28 @@ class Database:
         return (r[0] or 0, r[1] or 0)
 
     # ------------------------------------------------------------------ urls
-    def get_urls(self, task_id: int) -> list[str]:
-        return [r[0] for r in self.conn.execute(
-            "SELECT url FROM urls WHERE task_id=? ORDER BY position, id", (task_id,))]
+    def get_urls(self, task_id: int) -> list[dict]:
+        """[{'url': ..., 'title': ...}] in order. title is '' when no name was given."""
+        return [{"url": r[0], "title": r[1] or ""} for r in self.conn.execute(
+            "SELECT url, title FROM urls WHERE task_id=? ORDER BY position, id", (task_id,))]
 
-    def set_urls(self, task_id: int, urls: list[str]):
+    def set_urls(self, task_id: int, urls: list):
+        """urls: dicts {'url', 'title'} (or plain strings, meaning no name)."""
+        rows = []
+        for u in urls:
+            url, title = (u, "") if isinstance(u, str) else (u.get("url", ""), u.get("title") or "")
+            if url.strip():
+                rows.append((url.strip(), title.strip()))
         self.conn.execute("DELETE FROM urls WHERE task_id=?", (task_id,))
         self.conn.executemany(
-            "INSERT INTO urls(task_id, position, url) VALUES (?,?,?)",
-            [(task_id, i, u) for i, u in enumerate(urls) if u.strip()])
+            "INSERT INTO urls(task_id, position, url, title) VALUES (?,?,?,?)",
+            [(task_id, i, u, t) for i, (u, t) in enumerate(rows)])
         self.conn.commit()
 
     # ----------------------------------------------------------- attachments
     def list_attachments(self, task_id: int) -> list[dict]:
         return [dict(r) for r in self.conn.execute(
-            "SELECT id, filename, size, added_at FROM attachments "
+            "SELECT id, filename, size, added_at, title FROM attachments "
             "WHERE task_id=? ORDER BY position, id", (task_id,))]
 
     def attachment_data(self, att_id: int) -> bytes:
@@ -329,14 +342,15 @@ class Database:
         for pos, it in enumerate(items):
             if it.get("id"):
                 self.conn.execute(
-                    "UPDATE attachments SET position=?, filename=? WHERE id=?",
-                    (pos, it["filename"], it["id"]))
+                    "UPDATE attachments SET position=?, filename=?, title=? WHERE id=?",
+                    (pos, it["filename"], it.get("title") or "", it["id"]))
             else:
                 data = it.get("data") or b""
                 cur = self.conn.execute(
-                    "INSERT INTO attachments(task_id, position, filename, size, data, added_at) "
-                    "VALUES (?,?,?,?,?,?)",
-                    (task_id, pos, it["filename"], len(data), sqlite3.Binary(data), _now()))
+                    "INSERT INTO attachments(task_id, position, filename, size, data, added_at, title) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (task_id, pos, it["filename"], len(data), sqlite3.Binary(data), _now(),
+                     it.get("title") or ""))
                 it["id"] = cur.lastrowid
         self.conn.commit()
 

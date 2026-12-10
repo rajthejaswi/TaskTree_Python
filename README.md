@@ -31,8 +31,8 @@ Python 3.9+ on Windows, macOS or Linux.
 
 **Detail screen.** Escape, Cancel or the window's ✕ closes it. If you changed anything, it first asks **Save**, **Discard** or **Keep editing**. All fields, plus:
 - **Notes**: rich text with bold, italic, underline, strike, lists, colours, highlight, size and hyperlinks (Ctrl+click opens a link).
-- **URLs**: unlimited entries, with 5 rows visible and a scrollbar after that. Double-click opens an entry. Add accepts several lines at once.
-- **Attachments**: unlimited files, with 5 rows visible and a scrollbar after that. Add a file with **Add…** or by dragging it in. Files are stored inside the database. Use Open or Save As to get them back out.
+- **URLs**: unlimited entries, with 5 rows visible and a scrollbar after that. Each has an optional **Name**, shown as the link text (hover to see the address). **Add…** and **Edit…** ask for Name and URL. Add also accepts several URLs, one per line; those get no name, so use Edit to name them. Double-click opens an entry.
+- **Attachments**: unlimited files, with 5 rows visible and a scrollbar after that. Add a file with **Add…** or by dragging it in. Files are stored inside the database. Use Open or Save As to get them back out. **Name…** gives an attachment a meaningful name, shown as the link text instead of the file name. The file name is kept, so Open still uses the right program.
 - Each section is at least 100 characters wide, and the splitter bars let you resize them.
 
 **Columns:** Realm, Priority, Category, Task, Verb, NextDue, Deadline, Status, Assigned, Info. The Category is indented to match the task's nesting level, so subtasks and subprojects stand out.
@@ -50,6 +50,8 @@ A tick shows the current value when all selected tasks share it. Right-clicking 
 **Info column.** 📝 n = lines of notes, 🔗 n = URLs, 📎 n = attachments.
 
 The labels changed in this version, but the database columns did not (`context`, `followup`, `complete_by`, `assigned_to`), so existing databases and the phone app keep working.
+
+**Link names (database change).** Names for URLs and attachments are stored in a new `title` column in the `urls` and `attachments` tables. Either app adds it on open.
 
 **Status (database change).** Status is stored in a new `status` column. Either app adds it, and the starting Statuses list, the first time it opens an older database. A list you empty on purpose stays empty.
 

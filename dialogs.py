@@ -129,6 +129,38 @@ def ask_text(parent, title, label, text="", multiline=False):
     return None
 
 
+def ask_link(parent, title, name="", url="", multi=False):
+    """Name + URL form. Returns (name, url) or None. With multi=True the URL box takes several
+    lines (one link each); the name is then only used when there is a single line."""
+    dlg = QDialog(parent)
+    dlg.setWindowTitle(title)
+    form = QFormLayout(dlg)
+    name_ed = QLineEdit(name, dlg)
+    name_ed.setPlaceholderText("Shown as the link text (optional)")
+    form.addRow("Name:", name_ed)
+    if multi:
+        url_ed = QTextEdit(dlg)
+        url_ed.setAcceptRichText(False)
+        url_ed.setPlainText(url)
+        url_ed.setPlaceholderText("https://…   (several links: one per line)")
+        url_ed.setFixedHeight(url_ed.fontMetrics().lineSpacing() * 5 + 12)
+        get_url = url_ed.toPlainText
+    else:
+        url_ed = QLineEdit(url, dlg)
+        url_ed.setPlaceholderText("https://…")
+        get_url = url_ed.text
+    form.addRow("URL:", url_ed)
+    bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dlg)
+    bb.accepted.connect(dlg.accept)
+    bb.rejected.connect(dlg.reject)
+    form.addRow(bb)
+    dlg.setMinimumWidth(chars_width(parent, 90))
+    (url_ed if not url else name_ed).setFocus()
+    if dlg.exec() == QDialog.DialogCode.Accepted:
+        return name_ed.text().strip(), get_url().strip()
+    return None
+
+
 def url_target(text: str) -> str | None:
     m = URL_RE.search(text)
     if m:
@@ -589,8 +621,7 @@ class DetailDialog(QDialog):
         self.url_list = QListWidget(g_urls)
         self.url_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
         self.url_list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.url_list.setToolTip("Double-click to open")
-        self.url_list.itemDoubleClicked.connect(lambda it: self._open_url(it.text()))
+        self.url_list.itemDoubleClicked.connect(lambda it: self._open_url(self._url_of(it)))
         self.url_list.setMinimumHeight(self._rows_height(self.url_list))
         hl.addWidget(self.url_list, 1)
         hl.addLayout(self._button_column([
@@ -599,7 +630,7 @@ class DetailDialog(QDialog):
             ("▲", lambda: self._shift(self.url_list, -1)),
             ("▼", lambda: self._shift(self.url_list, 1))]))
         for u in (self.db.get_urls(task_id) if task_id else []):
-            self._append_url(u)
+            self._append_url(u["url"], u["title"])
         split.addWidget(g_urls)
 
         # Attachments
@@ -609,18 +640,18 @@ class DetailDialog(QDialog):
         self.att_list = QListWidget(g_att)
         self.att_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
         self.att_list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.att_list.setToolTip("Double-click to open")
         self.att_list.itemDoubleClicked.connect(lambda it: self._open_attachment(it))
         self.att_list.setMinimumHeight(self._rows_height(self.att_list))
         FileDropList.install(self.att_list, self._add_files)
         hl.addWidget(self.att_list, 1)
         hl.addLayout(self._button_column([
-            ("Add…", self._add_attachment), ("Open", self._open_selected_attachment),
+            ("Add…", self._add_attachment), ("Name…", self._name_attachment),
+            ("Open", self._open_selected_attachment),
             ("Save As…", self._save_attachment), ("Remove", self._remove_attachment),
             ("▲", lambda: self._shift(self.att_list, -1)),
             ("▼", lambda: self._shift(self.att_list, 1))]))
         for a in (self.db.list_attachments(task_id) if task_id else []):
-            self._append_attachment({"id": a["id"], "filename": a["filename"],
+            self._append_attachment({"id": a["id"], "filename": a["filename"], "title": a.get("title") or "",
                                      "size": a["size"], "data": None})
         split.addWidget(g_att)
         split.setStretchFactor(0, 3)
@@ -668,9 +699,22 @@ class DetailDialog(QDialog):
         lw.setCurrentRow(new)
 
     # ---- URLs
-    def _style_url_item(self, it, text):
-        it.setText(text)
-        is_link = bool(url_target(text))
+    URL_ROLE = Qt.ItemDataRole.UserRole           # the address (or text containing a link)
+    TITLE_ROLE = Qt.ItemDataRole.UserRole + 1     # optional name shown as the link text
+
+    @classmethod
+    def _url_of(cls, it) -> str:
+        return it.data(cls.URL_ROLE) or ""
+
+    @classmethod
+    def _title_of(cls, it) -> str:
+        return it.data(cls.TITLE_ROLE) or ""
+
+    def _style_url_item(self, it, url, title=""):
+        it.setData(self.URL_ROLE, url)
+        it.setData(self.TITLE_ROLE, title)
+        it.setText(title or url)
+        is_link = bool(url_target(url))
         f = it.font()
         f.setUnderline(is_link)
         it.setFont(f)
@@ -678,27 +722,29 @@ class DetailDialog(QDialog):
             it.setForeground(QColor(self.link_color))
         else:
             it.setData(Qt.ItemDataRole.ForegroundRole, None)
-        it.setToolTip(text)
+        it.setToolTip((f"{title}\n{url}" if title else url) + "\nDouble-click to open")
 
-    def _append_url(self, text):
+    def _append_url(self, url, title=""):
         it = QListWidgetItem()
-        self._style_url_item(it, text)
+        self._style_url_item(it, url, title)
         self.url_list.addItem(it)
 
     def _add_url(self):
-        txt = ask_text(self, "Add URLs", "One URL (or text with a link) per line:", "", True)
-        if txt:
-            for line in txt.splitlines():
-                if line.strip():
-                    self._append_url(line.strip())
+        r = ask_link(self, "Add link", multi=True)
+        if not r:
+            return
+        name, text = r
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        for ln in lines:
+            self._append_url(ln, name if len(lines) == 1 else "")
 
     def _edit_url(self):
         it = self.url_list.currentItem()
         if not it:
             return
-        txt = ask_text(self, "Edit URL", "URL / text:", it.text())
-        if txt is not None and txt.strip():
-            self._style_url_item(it, txt.strip())
+        r = ask_link(self, "Edit link", self._title_of(it), self._url_of(it))
+        if r and r[1]:
+            self._style_url_item(it, r[1], r[0])
 
     def _remove_url(self):
         for it in self.url_list.selectedItems():
@@ -713,14 +759,35 @@ class DetailDialog(QDialog):
 
     def _open_selected_url(self):
         for it in self.url_list.selectedItems():
-            self._open_url(it.text())
+            self._open_url(self._url_of(it))
 
     # ---- attachments
-    def _append_attachment(self, rec):
-        it = QListWidgetItem(f"{ICON_ATT} {rec['filename']}    ({human_size(rec['size'])})")
+    def _style_attachment(self, it, rec):
+        label = rec.get("title") or rec["filename"]
+        it.setText(f"{ICON_ATT} {label}    ({human_size(rec['size'])})")
         it.setData(Qt.ItemDataRole.UserRole, rec)
-        it.setToolTip(rec["filename"])
+        f = it.font()
+        f.setUnderline(True)
+        it.setFont(f)
+        it.setForeground(QColor(self.link_color))
+        it.setToolTip((f"{rec['title']}\nFile: {rec['filename']}" if rec.get("title") else rec["filename"])
+                      + "\nDouble-click to open")
+
+    def _append_attachment(self, rec):
+        it = QListWidgetItem()
+        self._style_attachment(it, rec)
         self.att_list.addItem(it)
+
+    def _name_attachment(self):
+        it = self.att_list.currentItem()
+        if not it:
+            return
+        rec = dict(it.data(Qt.ItemDataRole.UserRole))
+        name = ask_text(self, "Attachment name", f"Name shown for {rec['filename']} (blank = file name):",
+                        rec.get("title") or "")
+        if name is not None:
+            rec["title"] = name.strip()
+            self._style_attachment(it, rec)
 
     def _add_files(self, paths):
         for p in paths:
@@ -735,7 +802,7 @@ class DetailDialog(QDialog):
                     continue
             with open(p, "rb") as fh:
                 data = fh.read()
-            self._append_attachment({"id": None, "filename": os.path.basename(p),
+            self._append_attachment({"id": None, "filename": os.path.basename(p), "title": "",
                                      "size": len(data), "data": data})
 
     def _add_attachment(self):
@@ -790,8 +857,9 @@ class DetailDialog(QDialog):
             self.followup_time.text().strip(),
             self.complete_by.iso(), self.complete_by_time.text().strip(),
             self.assigned.text().strip(), self.notes.html(),
-            tuple(self.url_list.item(i).text() for i in range(self.url_list.count())),
-            tuple((a.get("id"), a.get("filename")) for a in atts if a),
+            tuple((self._url_of(self.url_list.item(i)), self._title_of(self.url_list.item(i)))
+                  for i in range(self.url_list.count())),
+            tuple((a.get("id"), a.get("filename"), a.get("title") or "") for a in atts if a),
         )
 
     def reject(self):
@@ -853,7 +921,8 @@ class DetailDialog(QDialog):
             self.db.update_task(self.task_id, **fields)
         else:
             self.task_id = self.db.add_task(fields, self.parent_id, self.after_id)
-        self.db.set_urls(self.task_id, [self.url_list.item(i).text()
+        self.db.set_urls(self.task_id, [{"url": self._url_of(self.url_list.item(i)),
+                                         "title": self._title_of(self.url_list.item(i))}
                                         for i in range(self.url_list.count())])
         recs = [self.att_list.item(i).data(Qt.ItemDataRole.UserRole)
                 for i in range(self.att_list.count())]
