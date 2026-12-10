@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
 
 import cloud
 from version import APP_VERSION
-from widgets import (ICON_ATTACH as ICON_ATT, FileDropList, NullableDateEdit,
+from widgets import (COLUMNS, OLD_COLUMN_KEYS, ICON_ATTACH as ICON_ATT, FileDropList, NullableDateEdit,
                      PrioritySpin, TIME_KEYS, TimeEdit, make_lookup_combo)
 
 DEFAULT_SETTINGS = {
@@ -56,6 +56,7 @@ DEFAULT_SETTINGS = {
         "link_fg": "#1a5fb4",
     },
     "column_widths": None,
+    "column_keys": None,       # column order the widths / sort_col were saved with
     "sort_col": -1,
     "sort_desc": False,
 }
@@ -86,7 +87,29 @@ def merged_settings(stored: dict | None) -> dict:
                 s["colors"].update(v)
             else:
                 s[k] = v
+    _remap_columns(s)
     return s
+
+
+def _remap_columns(s: dict):
+    """Column widths and the sorted column are saved by position. If the columns have changed since
+    they were saved (e.g. Status was added), move them to the right columns by key."""
+    keys = [k for k, _, _ in COLUMNS]
+    saved = s.get("column_keys") or OLD_COLUMN_KEYS
+    if saved == keys:
+        return
+    widths = s.get("column_widths")
+    if widths and len(widths) == len(saved):
+        by_key = dict(zip(saved, widths))
+        s["column_widths"] = [by_key.get(k, w) for k, _, w in COLUMNS]
+    elif widths:
+        s["column_widths"] = None
+    col = s.get("sort_col", -1)
+    if col is not None and 0 <= col < len(saved) and saved[col] in keys:
+        s["sort_col"] = keys.index(saved[col])
+    else:
+        s["sort_col"] = -1
+    s["column_keys"] = keys
 
 
 def chars_width(widget, n: int) -> int:
@@ -356,7 +379,7 @@ class BulkEditDialog(QDialog):
         def mark(key):
             return lambda *_: self._dirty.add(key)
 
-        for key, label in (("context", "Realm"), ("category", "Category"), ("verb", "Verb")):
+        for key, label in (("context", "Realm"), ("category", "Category"), ("verb", "Verb"), ("status", "Status")):
             val, mixed = common(key)
             cb = make_lookup_combo(self, self.db.get_lookup(key), val)
             if mixed:
@@ -488,6 +511,7 @@ class DetailDialog(QDialog):
         self.category = make_lookup_combo(self, self.db.get_lookup("category"),
                                           t.get("category") or s["default_category"])
         self.verb = make_lookup_combo(self, self.db.get_lookup("verb"), t.get("verb", ""))
+        self.status = make_lookup_combo(self, self.db.get_lookup("status"), t.get("status", ""))
         self.task = QLineEdit(t.get("task", ""), self)
         self.task.setPlaceholderText("What needs to be done?")
         self.followup = NullableDateEdit(self, s["date_format"])
@@ -537,8 +561,10 @@ class DetailDialog(QDialog):
         grid.addWidget(date_box(self.followup, self.followup_time), 2, 1)
         grid.addWidget(lab("Deadline"), 2, 2)
         grid.addWidget(date_box(self.complete_by, self.complete_by_time), 2, 3)
-        grid.addWidget(lab("Assigned"), 2, 4)
-        grid.addWidget(self.assigned, 2, 5, 1, 3)
+        grid.addWidget(lab("Status"), 2, 4)
+        grid.addWidget(self.status, 2, 5)
+        grid.addWidget(lab("Assigned"), 2, 6)
+        grid.addWidget(self.assigned, 2, 7)
         for c in (1, 3, 5, 7):
             grid.setColumnStretch(c, 1)
         root.addLayout(grid)
@@ -759,7 +785,8 @@ class DetailDialog(QDialog):
         atts = [self.att_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.att_list.count())]
         return (
             self.context.currentText().strip(), self.priority.priority(), self.category.currentText().strip(),
-            self.task.text().strip(), self.verb.currentText().strip(), self.followup.iso(),
+            self.task.text().strip(), self.verb.currentText().strip(), self.status.currentText().strip(),
+            self.followup.iso(),
             self.followup_time.text().strip(),
             self.complete_by.iso(), self.complete_by_time.text().strip(),
             self.assigned.text().strip(), self.notes.html(),
@@ -814,6 +841,7 @@ class DetailDialog(QDialog):
             "category": self.category.currentText().strip(),
             "task": name,
             "verb": self.verb.currentText().strip(),
+            "status": self.status.currentText().strip(),
             "followup": self.followup.iso(),
             "complete_by": self.complete_by.iso(),
             **times,
@@ -882,7 +910,7 @@ class ListEditor(QGroupBox):
         return [self.lw.item(i).text() for i in range(self.lw.count())]
 
     def _add(self):
-        singular = {"Realms": "realm", "Categories": "category", "Verbs": "verb"}.get(self.title(), "entry")
+        singular = {"Realms": "realm", "Categories": "category", "Verbs": "verb", "Statuses": "status"}.get(self.title(), "entry")
         name, ok = QInputDialog.getText(self, "Add", f"New {singular}:")
         name = name.strip()
         if ok and name and name not in self._names():
@@ -1026,9 +1054,10 @@ class SettingsDialog(QDialog):
         self.ed_context = ListEditor("Realms", self.db.get_lookup("context"))
         self.ed_category = ListEditor("Categories", self.db.get_lookup("category"))
         self.ed_verb = ListEditor("Verbs", self.db.get_lookup("verb"))
-        for ed in (self.ed_context, self.ed_category, self.ed_verb):
+        self.ed_status = ListEditor("Statuses", self.db.get_lookup("status"))
+        for ed in (self.ed_context, self.ed_category, self.ed_verb, self.ed_status):
             ll.addWidget(ed)
-        tabs.addTab(lists, "Realms / Categories / Verbs")
+        tabs.addTab(lists, "Realms / Categories / Verbs / Statuses")
 
         # ---------- Columns
         cols = QWidget()
@@ -1183,7 +1212,7 @@ class SettingsDialog(QDialog):
         s["strike_done"] = self.strike.isChecked()
         s["colors"] = {k: b.color for k, b in self.color_btns.items()}
         for kind, ed in (("context", self.ed_context), ("category", self.ed_category),
-                         ("verb", self.ed_verb)):
+                         ("verb", self.ed_verb), ("status", self.ed_status)):
             names, renames = ed.result()
             for old, new in renames.items():
                 self.db.rename_value(kind, old, new)

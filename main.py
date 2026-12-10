@@ -348,6 +348,7 @@ class MainWindow(QMainWindow):
     def _save_widths(self):
         hdr = self.active_tree.header()
         self.settings["column_widths"] = [hdr.sectionSize(i) for i in range(len(COLUMNS))]
+        self.settings["column_keys"] = [k for k, _, _ in COLUMNS]
         self.save_settings()
 
     def open_settings(self):
@@ -822,6 +823,7 @@ class MainWindow(QMainWindow):
 
         lookup_menu("Set Verb", "verb")
         lookup_menu("Set Category", "category")
+        lookup_menu("Set Status", "status")
         lookup_menu("Move to Realm", "context", subtasks=True)
 
         pr = menu.addMenu("Set Priority")

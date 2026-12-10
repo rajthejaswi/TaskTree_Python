@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     complete_by   TEXT    NOT NULL DEFAULT '',
     complete_by_time TEXT NOT NULL DEFAULT '',   -- optional Deadline time, 'HH:MM' (24-hour)
     assigned_to   TEXT    NOT NULL DEFAULT '',
+    status        TEXT    NOT NULL DEFAULT '',
     notes_html    TEXT    NOT NULL DEFAULT '',
     notes_plain   TEXT    NOT NULL DEFAULT '',
     done          INTEGER NOT NULL DEFAULT 0,
@@ -70,17 +71,18 @@ CREATE TABLE IF NOT EXISTS settings (
 
 # Editable task fields, in display order.
 TASK_FIELDS = ["context", "priority", "category", "task", "verb",
-               "followup", "complete_by", "assigned_to", "followup_time", "complete_by_time"]
+               "followup", "complete_by", "assigned_to", "followup_time", "complete_by_time", "status"]
 _UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded"}
 
 # lookup kind -> task column it feeds
-LOOKUP_COLUMNS = {"context": "context", "category": "category", "verb": "verb"}
+LOOKUP_COLUMNS = {"context": "context", "category": "category", "verb": "verb", "status": "status"}
 
 DEFAULT_LOOKUPS = {
     "context": ["Home", "Work", "Personal", "Errands", "Finance"],
     "category": ["Task", "Project", "Idea", "Meeting", "Reference", "Waiting"],
     "verb": ["Read", "Email", "Call", "FollowUp", "Review", "Write",
              "Schedule", "Buy", "Pay", "Plan", "Research"],
+    "status": ["Draft", "Open", "Assigned", "OnHold", "Cancelled", "Complete"],
 }
 
 
@@ -109,7 +111,8 @@ class Database:
     # Columns added after the first release. Same list in the Android app (TaskDb.kt),
     # so whichever app opens an older database first adds them.
     ADDED_COLUMNS = {"followup_time": "TEXT NOT NULL DEFAULT ''",
-                     "complete_by_time": "TEXT NOT NULL DEFAULT ''"}
+                     "complete_by_time": "TEXT NOT NULL DEFAULT ''",
+                     "status": "TEXT NOT NULL DEFAULT ''"}
 
     def _migrate(self):
         have = {r[1] for r in self.conn.execute("PRAGMA table_info(tasks)")}
@@ -119,12 +122,24 @@ class Database:
 
     # ------------------------------------------------------------------ seed
     def _seed(self):
-        n = self.conn.execute("SELECT COUNT(*) FROM lookups").fetchone()[0]
-        if n == 0:
-            for kind, names in DEFAULT_LOOKUPS.items():
+        # Give each list its starting entries once, e.g. Statuses in a database made before they
+        # existed. "seeded_lookups" (shared with the Android app) remembers which lists were filled,
+        # so a list you empty on purpose stays empty.
+        have = {r[0] for r in self.conn.execute("SELECT DISTINCT kind FROM lookups")}
+        row = self.conn.execute("SELECT value FROM settings WHERE key='seeded_lookups'").fetchone()
+        try:
+            seeded = set(json.loads(row[0])) if row else set()
+        except (TypeError, ValueError):
+            seeded = set()
+        for kind, names in DEFAULT_LOOKUPS.items():
+            if kind not in have and kind not in seeded:
                 self.conn.executemany(
                     "INSERT INTO lookups(kind, name, position) VALUES (?,?,?)",
                     [(kind, nm, i) for i, nm in enumerate(names)])
+        all_kinds = sorted(seeded | set(DEFAULT_LOOKUPS))
+        if all_kinds != sorted(seeded):
+            self.conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES ('seeded_lookups', ?)",
+                              (json.dumps(all_kinds),))
 
     # ----------------------------------------------------------------- tasks
     def fetch_all(self) -> list[dict]:
@@ -132,7 +147,7 @@ class Database:
         rows = self.conn.execute(
             """SELECT t.id, t.parent_id, t.position, t.context, t.priority,
                       t.category, t.task, t.verb, t.followup, t.followup_time, t.complete_by, t.complete_by_time,
-                      t.assigned_to, t.notes_plain, t.done, t.expanded,
+                      t.assigned_to, t.status, t.notes_plain, t.done, t.expanded,
                       t.completed_at,
                       (SELECT COUNT(*) FROM urls u WHERE u.task_id = t.id) AS n_urls,
                       (SELECT COUNT(*) FROM attachments a WHERE a.task_id = t.id) AS n_att

@@ -27,7 +27,7 @@ Python 3.9+ on Windows, macOS or Linux.
 
 **Adding tasks.** Type in the box at the top and press **Enter**. The new task is added as a **peer** of the highlighted task, directly below it. **Ctrl+Enter** adds it as a **subtask** instead. If nothing is highlighted, it goes to the end of the list. New tasks take the highlighted task's Realm, and their Category defaults to *Task*. **Ctrl+Shift+N** opens the full detail form for a new task. (There are no toolbar buttons for adding, details or delete: use Enter, Ctrl+Enter, Ctrl+Shift+N, Enter/double-click and Del.)
 
-**Editing.** Double-click a task's **name** to open its detail window; to rename it in the list, click the name and press **F2**. Double-click any other cell (or press F2) to edit it in place. Realm, Category and Verb use drop-downs. Priority accepts 0.00–99.99, and dates open a calendar. NextDue and Deadline each have an optional time (24-hour hh:mm) in the box next to the date, in the detail screen and in bulk edit. To clear a date, select its text and press Delete. **Enter**, or a double-click on the Task or Info column, opens the detail screen.
+**Editing.** Double-click a task's **name** to open its detail window; to rename it in the list, click the name and press **F2**. Double-click any other cell (or press F2) to edit it in place. Realm, Category, Verb and Status use drop-downs. Priority accepts 0.00–99.99, and dates open a calendar. NextDue and Deadline each have an optional time (24-hour hh:mm) in the box next to the date, in the detail screen and in bulk edit. To clear a date, select its text and press Delete. **Enter**, or a double-click on the Task or Info column, opens the detail screen.
 
 **Detail screen.** Escape, Cancel or the window's ✕ closes it. If you changed anything, it first asks **Save**, **Discard** or **Keep editing**. All fields, plus:
 - **Notes**: rich text with bold, italic, underline, strike, lists, colours, highlight, size and hyperlinks (Ctrl+click opens a link).
@@ -35,10 +35,10 @@ Python 3.9+ on Windows, macOS or Linux.
 - **Attachments**: unlimited files, with 5 rows visible and a scrollbar after that. Add a file with **Add…** or by dragging it in. Files are stored inside the database. Use Open or Save As to get them back out.
 - Each section is at least 100 characters wide, and the splitter bars let you resize them.
 
-**Columns:** Realm, Priority, Category, Task, Verb, NextDue, Deadline, Assigned, Info. The Category is indented to match the task's nesting level, so subtasks and subprojects stand out.
+**Columns:** Realm, Priority, Category, Task, Verb, NextDue, Deadline, Status, Assigned, Info. The Category is indented to match the task's nesting level, so subtasks and subprojects stand out.
 
 **Right-click menu.** Select one or more tasks (Ctrl/Shift+click) and right-click to change them all at once:
-- **Set Verb**, **Set Category**: pick from your lists, or *(Clear)*.
+- **Set Verb**, **Set Category**, **Set Status**: pick from your lists, or *(Clear)*.
 - **Move to Realm**: sets the Realm of the selected tasks *and all their subtasks*.
 - **Set Priority**: 1, 2, 3, 4, 5, 10, 20, 50, 99, *Other…* or *(Clear)*.
 - **Set NextDue**, **Set Deadline**: Today, Tomorrow, In 2/3 days, Next Monday, In 1/2 weeks, In 1 month, *Pick a date…* or *(Clear)*, plus *Set time…* and *Clear time*. Changing the date keeps the time; clearing the date clears the time too. A time is only set on tasks that have a date.
@@ -50,6 +50,8 @@ A tick shows the current value when all selected tasks share it. Right-clicking 
 **Info column.** 📝 n = lines of notes, 🔗 n = URLs, 📎 n = attachments.
 
 The labels changed in this version, but the database columns did not (`context`, `followup`, `complete_by`, `assigned_to`), so existing databases and the phone app keep working.
+
+**Status (database change).** Status is stored in a new `status` column. Either app adds it, and the starting Statuses list, the first time it opens an older database. A list you empty on purpose stays empty.
 
 **Times (database change).** The times are stored in two new columns, `followup_time` and `complete_by_time` (`HH:MM`, blank when none). Whichever app (desktop or phone) opens an older database first adds them automatically. Older app versions ignore them. Update both apps so the times show everywhere.
 
@@ -73,7 +75,7 @@ The labels changed in this version, but the database columns did not (`context`,
 **Settings** (⚙ or Ctrl+,):
 - *General*: application name shown in the banner, banner, dialog and notes font sizes, date format, default category.
 - *Appearance*: list font and size, row padding (0 = tightest), indentation, alternate rows, row lines, strike-through for done tasks, 16 colours, and Light/Dark/Solarized presets.
-- *Realms / Categories / Verbs*: add, edit (renaming also updates existing tasks), delete and reorder.
+- *Realms / Categories / Verbs / Statuses*: add, edit (renaming also updates existing tasks), delete and reorder. Statuses start as Draft, Open, Assigned, OnHold, Cancelled and Complete (plus blank). The phone app has the same lists, stored in the same database.
 - *Columns*: reset widths or sorting.
 
 Other shortcuts: Ctrl+N jumps to the add box, Ctrl+F jumps to the filter box, and Del deletes (after a confirmation). Overdue Deadlines are shown in red (a Deadline with a time becomes overdue once that time passes), and NextDue dates that have arrived are shown in orange.

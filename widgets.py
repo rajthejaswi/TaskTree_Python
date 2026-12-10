@@ -18,6 +18,7 @@ COLUMNS = [
     ("verb", "Verb", 85),
     ("followup", "NextDue", 120),
     ("complete_by", "Deadline", 120),
+    ("status", "Status", 85),
     ("assigned_to", "Assigned", 110),
     ("info", "Info", 120),
 ]
@@ -26,7 +27,11 @@ TASK_COL = COL_INDEX["task"]
 INFO_COL = COL_INDEX["info"]
 DATE_KEYS = ("followup", "complete_by")
 TIME_KEYS = {"followup": "followup_time", "complete_by": "complete_by_time"}   # optional hh:mm per date
-LOOKUP_KEYS = ("context", "category", "verb")
+LOOKUP_KEYS = ("context", "category", "verb", "status")
+# Column keys before Status was added. Saved column widths and the sorted column are stored by
+# position, so settings saved with this layout are remapped by key (see dialogs.merged_settings).
+OLD_COLUMN_KEYS = ["context", "priority", "category", "task", "verb", "followup", "complete_by",
+                   "assigned_to", "info"]
 
 ID_ROLE = Qt.ItemDataRole.UserRole
 RAW_ROLE = Qt.ItemDataRole.UserRole + 1
