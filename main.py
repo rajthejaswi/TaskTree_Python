@@ -22,11 +22,11 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
 
 import cloud
 from version import APP_VERSION
-from db import Database
+from db import ACTIVE, DONE, Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
 from widgets import (TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
                      ICON_LINKS, ICON_NOTES, ID_ROLE, INFO_COL, RAW_ROLE,
-                     TASK_COL, TaskDelegate, TaskTree, format_value)
+                     TASK_COL, TaskDelegate, TaskTabBar, TaskTree, format_value)
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 ICON_DIR = os.path.join(APP_DIR, "icons")
@@ -224,33 +224,22 @@ class MainWindow(QMainWindow):
         bl.addWidget(self.add_target_label)
 
         # ------------- tabs with trees
+        # Active and Done, then custom tabs (e.g. "2026"). Each task is in exactly one tab.
         self.tabs = QTabWidget(self)
+        self.tab_bar = TaskTabBar(self.tabs)
+        self.tabs.setTabBar(self.tab_bar)
         self.tabs.setDocumentMode(True)
-        self.active_tree = TaskTree(False, self)
-        self.done_tree = TaskTree(True, self)
+        self.tab_bar.tasksDropped.connect(self.on_tab_drop)
+        self.tab_bar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tab_bar.customContextMenuRequested.connect(self.show_tab_menu)
+        self.delegate = TaskDelegate(self)
+        self.trees: dict[str, TaskTree] = {}
+        self.views: list[str] = [ACTIVE, DONE]
+        self.active_tree = self._make_tree(ACTIVE)
+        self.done_tree = self._make_tree(DONE)
         self.tabs.addTab(self.active_tree, "Active")
         self.tabs.addTab(self.done_tree, "Done")
         bl.addWidget(self.tabs, 1)
-        self.delegate = TaskDelegate(self)
-        for tree in (self.active_tree, self.done_tree):
-            tree.setItemDelegate(self.delegate)
-            tree.itemChanged.connect(self.on_item_changed)
-            tree.itemExpanded.connect(lambda it: self.on_expand(it, True))
-            tree.itemCollapsed.connect(lambda it: self.on_expand(it, False))
-            tree.itemDoubleClicked.connect(self.on_double_click)
-            tree.header().sectionClicked.connect(self.on_header_clicked)
-            tree.header().sectionResized.connect(
-                lambda c, o, n, t=tree: self.on_section_resized(t, c, n))
-            tree.moveRequested.connect(self.move_selected)
-            tree.dropRequested.connect(self.on_drop)
-            tree.deleteRequested.connect(self.delete_selected)
-            tree.detailsRequested.connect(self.open_details)
-            tree.bulkEditRequested.connect(self.bulk_edit)
-            tree.toggleDoneRequested.connect(self.toggle_done_selected)
-            tree.customContextMenuRequested.connect(
-                lambda pos, t=tree: self.show_context_menu(t, pos))
-        self.active_tree.currentItemChanged.connect(lambda *_: self.update_add_marker())
-        self.active_tree.itemSelectionChanged.connect(self.update_add_marker)
         self.tabs.currentChanged.connect(lambda *_: self.update_add_marker())
         self._sync_timer = QTimer(self, interval=15000)
         self._sync_timer.timeout.connect(self.update_sync_status)
@@ -259,7 +248,8 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(
             "Double-click Task / Enter: details · F2: edit cell (incl. Task name) · Double-click other cells: edit · Space: done/undone · "
             "Ctrl+→ / Ctrl+←: make subtask / peer · Ctrl+↑/↓: move · Del: delete · "
-            "Drag onto a task to nest · Right-click: set fields on selected tasks", 0)
+            "Drag onto a task to nest, or onto a tab's name to move it there · "
+            "Right-click: set fields or move to a tab · Right-click a tab: new / rename / delete", 0)
 
         QShortcut(QKeySequence("Ctrl+N"), self, activated=self.focus_quick)
         QShortcut(QKeySequence("Ctrl+Shift+N"), self, activated=self.new_with_details)
@@ -315,18 +305,165 @@ class MainWindow(QMainWindow):
                 padding: 2px 4px; border: none; border-right: 1px solid {c['row_line']};
                 border-bottom: 1px solid {c['row_line']}; }}
         """)
-        for tree in (self.active_tree, self.done_tree):
-            tree.setFont(list_font)
-            tree.header().setFont(list_font)
-            tree.setIndentation(s["indentation"])
-            tree.setAlternatingRowColors(s["alt_rows"])
+        self._list_font = list_font
+        for tree in self.trees.values():
+            self._style_tree(tree)
         self.restore_column_widths()
         self.refresh()
+
+    def _style_tree(self, tree):
+        s = self.settings
+        font = getattr(self, "_list_font", None) or QFont(s["font_family"], s["font_size"])
+        tree.setFont(font)
+        tree.header().setFont(font)
+        tree.setIndentation(s["indentation"])
+        tree.setAlternatingRowColors(s["alt_rows"])
+
+    # ================================================================ tabs
+    def _make_tree(self, view: str) -> TaskTree:
+        tree = TaskTree(view == DONE, self)
+        tree.view = view
+        self.trees[view] = tree
+        tree.setItemDelegate(self.delegate)
+        tree.itemChanged.connect(self.on_item_changed)
+        tree.itemExpanded.connect(lambda it: self.on_expand(it, True))
+        tree.itemCollapsed.connect(lambda it: self.on_expand(it, False))
+        tree.itemDoubleClicked.connect(self.on_double_click)
+        tree.header().sectionClicked.connect(self.on_header_clicked)
+        tree.header().sectionResized.connect(
+            lambda c, o, n, t=tree: self.on_section_resized(t, c, n))
+        tree.moveRequested.connect(self.move_selected)
+        tree.dropRequested.connect(self.on_drop)
+        tree.deleteRequested.connect(self.delete_selected)
+        tree.detailsRequested.connect(self.open_details)
+        tree.bulkEditRequested.connect(self.bulk_edit)
+        tree.toggleDoneRequested.connect(self.toggle_done_selected)
+        tree.customContextMenuRequested.connect(
+            lambda pos, t=tree: self.show_context_menu(t, pos))
+        if view != DONE:
+            tree.currentItemChanged.connect(lambda *_: self.update_add_marker())
+            tree.itemSelectionChanged.connect(self.update_add_marker)
+        return tree
+
+    @staticmethod
+    def view_label(view: str) -> str:
+        return {ACTIVE: "Active", DONE: "Done"}.get(view, view)
+
+    def current_view(self) -> str:
+        return self.current_tree().view
+
+    def sync_tabs(self):
+        """Make the custom tabs match the database (after a change here or on the phone)."""
+        names = self.db.custom_tabs()
+        if names == self.views[2:]:
+            return
+        keep = self.current_view()
+        old_widths = [self.active_tree.header().sectionSize(i) for i in range(len(COLUMNS))]
+        self.tabs.blockSignals(True)
+        while self.tabs.count() > 2:
+            w = self.tabs.widget(2)
+            self.tabs.removeTab(2)
+            w.deleteLater()
+        for v in [v for v in self.trees if v not in (ACTIVE, DONE)]:
+            del self.trees[v]
+            self._items_by_mode.pop(v, None)
+        for name in names:
+            tree = self._make_tree(name)
+            self._style_tree(tree)
+            self._syncing_widths = True
+            for i, w in enumerate(old_widths):
+                tree.header().resizeSection(i, w)
+            self._syncing_widths = False
+            self.tabs.addTab(tree, name)
+        self.views = [ACTIVE, DONE] + names
+        self.tabs.setCurrentIndex(self.views.index(keep) if keep in self.views else 0)
+        self.tabs.blockSignals(False)
+
+    def ask_tab_name(self, title: str, old: str | None = None) -> str | None:
+        text = old or ""
+        while True:
+            text, ok = QInputDialog.getText(self, title, "Tab name (e.g. 2026, Someday):", text=text)
+            if not ok:
+                return None
+            problem = self.db.check_tab_name(text, old)
+            if problem is None:
+                return text.strip()
+            QMessageBox.warning(self, title, problem)
+
+    def new_tab(self):
+        name = self.ask_tab_name("New tab")
+        if name:
+            self.db.add_tab(name)
+            self.refresh()
+            self.tabs.setCurrentIndex(self.views.index(name))
+
+    def move_to_tab(self, ids, view):
+        ids = [i for i in ids if i in self._tasks]
+        if not ids:
+            return
+        self.db.move_to_tab(ids, view)
+        self.refresh(select_ids=ids, tree_for_select=self.trees.get(view))
+        self.statusBar().showMessage(f"Moved {len(ids)} task(s) to {self.view_label(view)}", 5000)
+
+    def move_to_new_tab(self, ids):
+        name = self.ask_tab_name("Move to a new tab")
+        if name:
+            self.db.add_tab(name)
+            self.move_to_tab(ids, name)
+
+    def on_tab_drop(self, index, src_tree):
+        if not (0 <= index < len(self.views)):
+            return
+        view = self.views[index]
+        if view != src_tree.view:
+            self.move_to_tab(src_tree.selected_ids(), view)
+
+    def show_tab_menu(self, pos):
+        i = self.tab_bar.tabAt(pos)
+        menu = QMenu(self)
+        menu.addAction("New tab…").triggered.connect(self.new_tab)
+        if i >= 2:
+            name = self.views[i]
+            customs = self.views[2:]
+            k = customs.index(name)
+            menu.addSeparator()
+            menu.addAction(f"Rename '{name}'…").triggered.connect(lambda: self.rename_tab(name))
+            if k > 0:
+                menu.addAction("Move tab left").triggered.connect(lambda: self.shift_tab(name, -1))
+            if k < len(customs) - 1:
+                menu.addAction("Move tab right").triggered.connect(lambda: self.shift_tab(name, 1))
+            menu.addSeparator()
+            menu.addAction(f"Delete '{name}'…").triggered.connect(lambda: self.delete_tab(name))
+        menu.exec(self.tab_bar.mapToGlobal(pos))
+
+    def rename_tab(self, old):
+        new = self.ask_tab_name("Rename tab", old)
+        if new and new != old:
+            self.db.rename_tab(old, new)
+            self.refresh()
+            self.tabs.setCurrentIndex(self.views.index(new))
+
+    def shift_tab(self, name, step):
+        names = self.views[2:]
+        k = names.index(name)
+        names[k], names[k + step] = names[k + step], names[k]
+        self.db.reorder_tabs(names)
+        self.refresh()
+
+    def delete_tab(self, name):
+        n = sum(1 for t in self._tasks.values() if t.get("tab") == name)
+        msg = f"Delete the tab '{name}'?"
+        if n:
+            msg += f"\n\nIts {n} task(s) go back to Active (or Done, if they're done). Nothing is deleted."
+        if QMessageBox.question(self, "Delete tab", msg) == QMessageBox.StandardButton.Yes:
+            self.db.delete_tab(name)
+            self.refresh()
+            self.statusBar().showMessage(f"Deleted the tab '{name}'", 5000)
 
     def restore_column_widths(self):
         widths = self.settings.get("column_widths") or [w for _, _, w in COLUMNS]
         self._syncing_widths = True
-        for tree in (self.active_tree, self.done_tree):
+        for tree in self.trees.values():
             for i, w in enumerate(widths[:len(COLUMNS)]):
                 tree.header().resizeSection(i, int(w))
         self._syncing_widths = False
@@ -339,14 +476,15 @@ class MainWindow(QMainWindow):
     def on_section_resized(self, tree, col, new):
         if self._syncing_widths:
             return
-        other = self.done_tree if tree is self.active_tree else self.active_tree
         self._syncing_widths = True
-        other.header().resizeSection(col, new)
+        for other in self.trees.values():
+            if other is not tree:
+                other.header().resizeSection(col, new)
         self._syncing_widths = False
         self._width_timer.start()
 
     def _save_widths(self):
-        hdr = self.active_tree.header()
+        hdr = self.current_tree().header()
         self.settings["column_widths"] = [hdr.sectionSize(i) for i in range(len(COLUMNS))]
         self.settings["column_keys"] = [k for k, _, _ in COLUMNS]
         self.save_settings()
@@ -356,7 +494,7 @@ class MainWindow(QMainWindow):
 
     # ================================================================ loading
     def current_tree(self) -> TaskTree:
-        return self.done_tree if self.tabs.currentIndex() == 1 else self.active_tree
+        return self.tabs.currentWidget() or self.active_tree
 
     def _sort_key_fn(self):
         col = self.settings.get("sort_col", -1)
@@ -391,22 +529,37 @@ class MainWindow(QMainWindow):
         return have + empty
 
     def refresh(self, select_ids=None, tree_for_select=None):
+        self.sync_tabs()
         rows = self.db.fetch_all()
         self._tasks = {r["id"]: r for r in rows}
         children: dict = {}
         for r in rows:   # rows are already ordered by parent, position
             children.setdefault(r["parent_id"], []).append(r["id"])
         self._children = children
+        # Position of every task in the whole tree, for ordering a tab's top-level tasks
+        # (in Active and custom tabs these can come from different parents).
+        order: dict = {}
+
+        def walk(pid):
+            for c in children.get(pid, []):
+                order[c] = len(order)
+                walk(c)
+        walk(None)
+        self._tree_order = order
         needle = self.filter.text().strip().casefold()
-        for tree, done in ((self.active_tree, False), (self.done_tree, True)):
+        counts = dict.fromkeys(self.views, 0)
+        for t in rows:
+            v = self.view_of(t)
+            if v in counts:
+                counts[v] += 1
+        for i, view in enumerate(self.views):
+            tree = self.trees[view]
             sel = select_ids if (select_ids is not None and
                                  (tree_for_select is None or tree_for_select is tree)) else None
-            self._populate(tree, done, needle, sel)
-        n_act, n_done = self.db.counts()
-        self.tabs.setTabText(0, f"Active ({n_act})")
-        self.tabs.setTabText(1, f"Done ({n_done})")
+            self._populate(tree, view, needle, sel)
+            self.tabs.setTabText(i, f"{self.view_label(view)} ({counts[view]})")
         hdr_col = self.settings.get("sort_col", -1)
-        for tree in (self.active_tree, self.done_tree):
+        for tree in self.trees.values():
             h = tree.header()
             if hdr_col is not None and hdr_col >= 0:
                 h.setSortIndicatorShown(True)
@@ -419,7 +572,12 @@ class MainWindow(QMainWindow):
         if self.session_token is not None:
             self.update_sync_status()
 
-    def _populate(self, tree: TaskTree, done: bool, needle: str, select_ids):
+    @staticmethod
+    def view_of(t: dict) -> str:
+        """The tab a task is in."""
+        return t.get("tab") or (DONE if t["done"] else ACTIVE)
+
+    def _populate(self, tree: TaskTree, view: str, needle: str, select_ids):
         tasks, children = self._tasks, self._children
         # save view state
         if select_ids is None:
@@ -430,16 +588,19 @@ class MainWindow(QMainWindow):
             current_id = select_ids[0] if select_ids else None
         scroll = tree.verticalScrollBar().value()
 
-        def kids(tid):
-            return [c for c in children.get(tid, []) if bool(tasks[c]["done"]) == done]
+        view_of = self.view_of
 
+        def kids(tid):
+            return [c for c in children.get(tid, []) if view_of(tasks[c]) == view]
+
+        # Top level of this tab: its tasks whose parent is in another tab (or that have none).
         roots = [t["id"] for t in tasks.values()
-                 if bool(t["done"]) == done and
-                 (t["parent_id"] is None or bool(tasks[t["parent_id"]]["done"]) != done)]
-        if not done:
-            # keep manual order for active roots: order by children[None] sequence
-            order = {tid: i for i, tid in enumerate(children.get(None, []))}
-            roots.sort(key=lambda i: (order.get(i, 10 ** 9), tasks[i]["position"]))
+                 if view_of(t) == view and
+                 (t["parent_id"] not in tasks or view_of(tasks[t["parent_id"]]) != view)]
+        if view != DONE:      # manual order: where they sit in the whole tree
+            order = self._tree_order
+            roots.sort(key=lambda i: order.get(i, 10 ** 9))
+        done = view == DONE
 
         keep: dict[int, bool] = {}
         if needle:
@@ -469,7 +630,7 @@ class MainWindow(QMainWindow):
                     continue
                 t = tasks[tid]
                 item = QTreeWidgetItem(parent_item if parent_item is not None else tree)
-                self._fill_item(item, t, done)
+                self._fill_item(item, t, view)
                 depth = 0 if parent_item is None else (parent_item.data(CATEGORY_COL, DEPTH_ROLE) or 0) + 1
                 item.setData(CATEGORY_COL, DEPTH_ROLE, depth)
                 id_to_item[tid] = item
@@ -493,11 +654,12 @@ class MainWindow(QMainWindow):
         tree.verticalScrollBar().setValue(scroll)
         if current_id in id_to_item:
             tree.scrollToItem(id_to_item[current_id])
-        self._items_by_mode[done] = id_to_item
+        self._items_by_mode[view] = id_to_item
         self._loading = False
 
-    def _fill_item(self, item: QTreeWidgetItem, t: dict, done: bool):
+    def _fill_item(self, item: QTreeWidgetItem, t: dict, view: str):
         s, c = self.settings, self.settings["colors"]
+        done = bool(t["done"])
         fmt = s["date_format"]
         item.setData(0, ID_ROLE, t["id"])
         for col, (key, _, _) in enumerate(COLUMNS):
@@ -526,9 +688,10 @@ class MainWindow(QMainWindow):
                               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         item.setToolTip(TASK_COL, t["task"])
         flags = (Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
-                 | Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsUserCheckable)
-        if not done:
-            flags |= Qt.ItemFlag.ItemIsDragEnabled | Qt.ItemFlag.ItemIsDropEnabled
+                 | Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsUserCheckable
+                 | Qt.ItemFlag.ItemIsDragEnabled)        # any task can be dragged onto a tab
+        if view != DONE:
+            flags |= Qt.ItemFlag.ItemIsDropEnabled
         item.setFlags(flags)
         item.setCheckState(TASK_COL, Qt.CheckState.Checked if done else Qt.CheckState.Unchecked)
         item.setData(TASK_COL, CHECK_ROLE, bool(done))
@@ -543,7 +706,7 @@ class MainWindow(QMainWindow):
                 item.setFont(TASK_COL, f)
             if t.get("completed_at"):
                 item.setToolTip(TASK_COL, f"{t['task']}\nCompleted {t['completed_at'].replace('T', ' ')}")
-            if t["parent_id"] is not None and t["parent_id"] in self._tasks and \
+            if view == DONE and t["parent_id"] is not None and t["parent_id"] in self._tasks and \
                     not self._tasks[t["parent_id"]]["done"]:
                 item.setToolTip(TASK_COL, item.toolTip(TASK_COL) +
                                 f"\nSubtask of (active): {self._tasks[t['parent_id']]['task']}")
@@ -593,7 +756,7 @@ class MainWindow(QMainWindow):
         self._refresh_timer.start()
 
     def _deferred_refresh(self):
-        for tree in (self.active_tree, self.done_tree):
+        for tree in self.trees.values():
             if tree.state() == tree.State.EditingState:
                 self._refresh_timer.start(300)
                 return
@@ -642,12 +805,13 @@ class MainWindow(QMainWindow):
         self.quick.selectAll()
 
     def _highlighted(self):
-        """The highlighted task in the Active tab (or None)."""
-        if self.tabs.currentIndex() != 0:
+        """The highlighted task in the Active tab or a custom tab (or None)."""
+        tree = self.current_tree()
+        if tree.view == DONE:
             return None
-        it = self.active_tree.currentItem()
+        it = tree.currentItem()
         if it is None or not it.isSelected():
-            sel = self.active_tree.selectedItems()
+            sel = tree.selectedItems()
             it = sel[-1] if sel else None
         return it.data(0, ID_ROLE) if it else None
 
@@ -668,21 +832,31 @@ class MainWindow(QMainWindow):
             self.quick.setFocus()
             return
         parent, after, inherit = self._placement(as_child)
-        fields = {"task": text, "category": self.settings["default_category"], **inherit}
+        view = self._add_view()
+        fields = {"task": text, "category": self.settings["default_category"], **inherit,
+                  "tab": "" if view == ACTIVE else view}
         new_id = self.db.add_task(fields, parent, after)
         self.quick.clear()
-        if self.tabs.currentIndex() != 0:
-            self.tabs.setCurrentIndex(0)
-        self.refresh(select_ids=[new_id], tree_for_select=self.active_tree)
+        self.refresh(select_ids=[new_id], tree_for_select=self.trees[view])
         self.quick.setFocus()
+
+    def _add_view(self) -> str:
+        """Where new tasks go: the current tab, or Active when Done is showing."""
+        view = self.current_view()
+        if view == DONE:
+            view = ACTIVE
+            self.tabs.setCurrentIndex(0)
+        return view
 
     def new_with_details(self):
         parent, after, inherit = self._placement(False)
+        view = self._add_view()
         dlg = DetailDialog(self, None, parent, after,
                            defaults={"category": self.settings["default_category"], **inherit})
         if dlg.exec():
-            self.tabs.setCurrentIndex(0)
-            self.refresh(select_ids=[dlg.task_id], tree_for_select=self.active_tree)
+            if view != ACTIVE:
+                self.db.update_task(dlg.task_id, tab=view)
+            self.refresh(select_ids=[dlg.task_id], tree_for_select=self.trees[view])
 
     def open_details(self, tid=None):
         if not isinstance(tid, int):
@@ -711,19 +885,31 @@ class MainWindow(QMainWindow):
     def set_done(self, ids, done):
         for tid in ids:
             self.db.set_done(tid, done)
-        self.refresh(select_ids=[] if done else ids,
-                     tree_for_select=self.active_tree if not done else None)
-        what = "Done" if done else "Active"
-        self.statusBar().showMessage(f"Moved {len(ids)} task(s) to {what}", 4000)
+        view = self.current_view()
+        if view in (ACTIVE, DONE):
+            self.refresh(select_ids=[] if done else ids,
+                         tree_for_select=self.active_tree if not done else None)
+            what = "Done" if done else "Active"
+            self.statusBar().showMessage(f"Moved {len(ids)} task(s) to {what}", 4000)
+        else:      # a custom tab keeps its tasks, done or not
+            self.refresh(select_ids=ids, tree_for_select=self.current_tree())
+            what = "done" if done else "not done"
+            self.statusBar().showMessage(f"Marked {len(ids)} task(s) {what}", 4000)
 
     def toggle_done_selected(self):
         tree = self.current_tree()
         ids = tree.selected_ids()
-        if ids:
+        if not ids:
+            return
+        if tree.view in (ACTIVE, DONE):
             self.set_done(ids, not tree.done_mode)
+        else:
+            self.set_done(ids, not all(self._tasks[i]["done"] for i in ids if i in self._tasks))
 
     def move_selected(self, direction):
-        tree = self.active_tree
+        tree = self.current_tree()
+        if tree.view == DONE:
+            return
         if direction in ("up", "down") and self._is_sorted():
             self.set_manual_order()
             self.statusBar().showMessage("Switched to manual order", 3000)
@@ -785,7 +971,7 @@ class MainWindow(QMainWindow):
             ok = self.db.move_tasks(ids, None, None, "end")
         if not ok:
             self.statusBar().showMessage("A task can't be moved into itself or its own subtasks.", 5000)
-        self.refresh(select_ids=ids, tree_for_select=self.active_tree)
+        self.refresh(select_ids=ids, tree_for_select=self.current_tree())
 
     # ================================================================ right-click menu
     def show_context_menu(self, tree: TaskTree, pos):
@@ -807,6 +993,16 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         head = menu.addAction(f"{len(ids)} task(s) selected")
         head.setEnabled(False)
+        menu.addSeparator()
+
+        top_ids = [i for i in tree.selected_ids() if i in self._tasks]
+        mt = menu.addMenu("Move to tab")
+        for v in self.views:
+            if v != tree.view:
+                mt.addAction(self.view_label(v)).triggered.connect(
+                    lambda _=False, v=v: self.move_to_tab(top_ids, v))
+        mt.addSeparator()
+        mt.addAction("New tab…").triggered.connect(lambda: self.move_to_new_tab(top_ids))
         menu.addSeparator()
 
         def lookup_menu(title, key, subtasks=False):
@@ -979,16 +1175,19 @@ class MainWindow(QMainWindow):
             p.end()
             self._marker_icon = QIcon(pm)
         target = self._highlighted()
-        items = self._items_by_mode.get(False, {})
+        view = self.current_view()
+        items = self._items_by_mode.get(view, {}) if view != DONE else {}
         was = self._loading
         self._loading = True          # icon changes must not count as edits
         try:
             prev = getattr(self, "_marker_id", None)
-            if prev is not None and prev != target and prev in items:
-                try:
-                    items[prev].setIcon(TASK_COL, QIcon())
-                except RuntimeError:
-                    pass              # item already deleted by a refresh
+            if prev is not None and prev != target:
+                for m in self._items_by_mode.values():     # the marker may be on another tab
+                    if prev in m:
+                        try:
+                            m[prev].setIcon(TASK_COL, QIcon())
+                        except RuntimeError:
+                            pass      # item already deleted by a refresh
             if target is not None and target in items:
                 try:
                     items[target].setIcon(TASK_COL, self._marker_icon)
@@ -1002,6 +1201,9 @@ class MainWindow(QMainWindow):
             self.add_target_label.setText(
                 f"\u25B6 New tasks go after \u201C{name}\u201D  \u00B7  Ctrl+Enter adds inside it  \u00B7  "
                 "click empty space in the list to add at the end instead")
+        elif view not in (ACTIVE, DONE):
+            self.add_target_label.setText(f"New tasks go at the end of the “{view}” tab "
+                                          "(select a task to add next to it)")
         else:
             self.add_target_label.setText("New tasks go at the end of the list (select a task to add next to it)")
 

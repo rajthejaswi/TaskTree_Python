@@ -70,6 +70,13 @@ The labels changed in this version, but the database columns did not (`context`,
 
 **Active / Done.** Ticking a task's checkbox (or pressing Space) moves it and all its subtasks to **Done**. Unticking it in Done moves it back to **Active** with all its subtasks. If its parent is still done, it returns under the nearest active parent. The Done tab lists the most recently completed tasks first.
 
+**Custom tabs.** Besides Active and Done you can add your own tabs, e.g. **2026** or **Someday**. Every task is in exactly one tab, and moves with all its subtasks.
+- **Move tasks to a tab**: select them (Ctrl/Shift+click, in any tab including Done), right-click → **Move to tab** → pick a tab, or **New tab…** to name a new one. Or **drag** them onto a tab's name.
+- **Manage tabs**: right-click a tab's name → **New tab…**, **Rename…**, **Move tab left/right**, **Delete…**. Deleting a tab deletes no tasks: they go back to Active (or Done, if they're done). An empty tab stays until you delete it.
+- **In a custom tab** tasks keep their done/not-done state: ticking one marks it done but it stays in the tab. Moving a task to **Active** un-ticks it; moving it to **Done** ticks it. New tasks typed while a custom tab is showing go into that tab.
+- If you move a subtask on its own, it shows at the top level of its new tab, and goes back under its parent when you move it back.
+- **Database change:** a new `tab` column on tasks (blank = Active/Done) and a `custom_tabs` setting with the tab names and order. Either app adds them on open, and the phone app shows the same tabs.
+
 **Sorting.** Click a column header to sort by that column, and click it again to reverse the order. Sorting applies within each level of the tree. **Manual order** returns to your own arrangement. Ctrl+↑/↓ and drag-to-reorder switch back to manual order automatically.
 
 **Columns.** Drag a header edge to resize a column. Widths are saved, and Settings → Columns → *Reset column widths* restores the defaults.

@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     expanded      INTEGER NOT NULL DEFAULT 1,
     created_at    TEXT,
     modified_at   TEXT,
-    completed_at  TEXT
+    completed_at  TEXT,
+    tab           TEXT    NOT NULL DEFAULT ''    -- custom tab name; '' = Active or Done (by done)
 );
 CREATE INDEX IF NOT EXISTS ix_tasks_parent ON tasks(parent_id, position);
 
@@ -74,7 +75,11 @@ CREATE TABLE IF NOT EXISTS settings (
 # Editable task fields, in display order.
 TASK_FIELDS = ["context", "priority", "category", "task", "verb",
                "followup", "complete_by", "assigned_to", "followup_time", "complete_by_time", "status"]
-_UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded"}
+_UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded", "tab"}
+
+# Views (tabs) of the task list: the two system tabs, then custom tabs by name.
+ACTIVE, DONE = "active", "done"
+SYSTEM_TAB_NAMES = ("Active", "Done")
 
 # lookup kind -> task column it feeds
 LOOKUP_COLUMNS = {"context": "context", "category": "category", "verb": "verb", "status": "status"}
@@ -114,7 +119,8 @@ class Database:
     # so whichever app opens an older database first adds them.
     ADDED_COLUMNS = {"followup_time": "TEXT NOT NULL DEFAULT ''",
                      "complete_by_time": "TEXT NOT NULL DEFAULT ''",
-                     "status": "TEXT NOT NULL DEFAULT ''"}
+                     "status": "TEXT NOT NULL DEFAULT ''",
+                     "tab": "TEXT NOT NULL DEFAULT ''"}
     # Same idea for the other tables.
     ADDED_TABLE_COLUMNS = {"urls": {"title": "TEXT NOT NULL DEFAULT ''"},
                            "attachments": {"title": "TEXT NOT NULL DEFAULT ''"}}
@@ -154,7 +160,7 @@ class Database:
             """SELECT t.id, t.parent_id, t.position, t.context, t.priority,
                       t.category, t.task, t.verb, t.followup, t.followup_time, t.complete_by, t.complete_by_time,
                       t.assigned_to, t.status, t.notes_plain, t.done, t.expanded,
-                      t.completed_at,
+                      t.completed_at, t.tab,
                       (SELECT COUNT(*) FROM urls u WHERE u.task_id = t.id) AS n_urls,
                       (SELECT COUNT(*) FROM attachments a WHERE a.task_id = t.id) AS n_att
                FROM tasks t
@@ -291,6 +297,67 @@ class Database:
             child, parent = parent, p["parent_id"]
         if top_done is not None:
             self.move_tasks([task_id], parent, top_done, "after")
+
+    # ------------------------------------------------------------------ tabs
+    # A task is in exactly one tab. tasks.tab holds a custom tab's name, or '' for the system
+    # tabs: Active (not done) and Done (done). The custom tabs and their order are kept in the
+    # "custom_tabs" setting (shared with the Android app), so an empty tab stays until deleted.
+    def custom_tabs(self) -> list[str]:
+        saved = self.get_setting("custom_tabs") or []
+        names = list(dict.fromkeys(n for n in saved if isinstance(n, str) and n.strip()))
+        used = [r[0] for r in self.conn.execute(
+            "SELECT DISTINCT tab FROM tasks WHERE tab <> '' ORDER BY tab COLLATE NOCASE")]
+        return names + [n for n in used if n not in names]
+
+    def check_tab_name(self, name: str, old: str | None = None) -> str | None:
+        """Why a tab name can't be used (None if it can)."""
+        name = name.strip()
+        if not name:
+            return "A tab needs a name."
+        if len(name) > 40:
+            return "Keep tab names to 40 characters or fewer."
+        if name.casefold() in (n.casefold() for n in SYSTEM_TAB_NAMES):
+            return f"'{name}' is one of the built-in tabs."
+        if any(n.casefold() == name.casefold() and n != old for n in self.custom_tabs()):
+            return f"There's already a tab called '{name}'."
+        return None
+
+    def add_tab(self, name: str):
+        tabs = self.custom_tabs()
+        if name not in tabs:
+            self.set_setting("custom_tabs", tabs + [name])
+
+    def rename_tab(self, old: str, new: str):
+        names = [new if n == old else n for n in self.custom_tabs()]    # before the tasks change
+        self.conn.execute("UPDATE tasks SET tab=? WHERE tab=?", (new, old))
+        self.reorder_tabs(names)
+
+    def delete_tab(self, name: str):
+        """Remove a custom tab. Its tasks go back to Active, or Done if they're done."""
+        self.conn.execute("UPDATE tasks SET tab='' WHERE tab=?", (name,))
+        self.reorder_tabs([n for n in self.custom_tabs() if n != name])
+
+    def reorder_tabs(self, names: list[str]):
+        self.set_setting("custom_tabs", list(dict.fromkeys(names)))
+
+    def move_to_tab(self, ids: Iterable[int], view: str):
+        """Move tasks, with their subtasks, to a tab: ACTIVE, DONE or a custom tab's name.
+
+        Active: un-done (if done) like ticking it back. Done: marked done with its subtasks.
+        A custom tab keeps each task's done state; its done tasks show ticked there."""
+        for tid in ids:
+            sub = [tid] + self.descendants(tid)
+            q = ",".join("?" * len(sub))
+            tab = "" if view in (ACTIVE, DONE) else view
+            self.conn.execute(f"UPDATE tasks SET tab=?, modified_at=? WHERE id IN ({q})", [tab, _now()] + sub)
+            self.conn.commit()
+            if view == DONE:
+                self.set_done(tid, True)
+            elif view == ACTIVE and (self.get_task(tid) or {}).get("done"):
+                self.set_done(tid, False)
+        if view not in (ACTIVE, DONE):
+            self.add_tab(view)
+        self.conn.commit()
 
     def distinct_values(self, column: str) -> list[str]:
         if column not in TASK_FIELDS:

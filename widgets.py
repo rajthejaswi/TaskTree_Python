@@ -4,10 +4,11 @@ from __future__ import annotations
 import re
 
 from PySide6.QtCore import QDate, QEvent, QObject, QTimer, Qt, Signal
+from PySide6.QtGui import QPainter, QPalette, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter,
                                QDateEdit, QDoubleSpinBox, QLineEdit,
                                QStyle, QStyledItemDelegate, QStyleOptionViewItem,
-                               QTreeWidget)
+                               QTabBar, QTreeWidget)
 
 # (key, header, default width)
 COLUMNS = [
@@ -349,13 +350,16 @@ class TaskTree(QTreeWidget):
         hdr.setSectionsClickable(True)
         hdr.setStretchLastSection(True)
         hdr.setMinimumSectionSize(30)
-        if not done_mode:
-            self.setDragEnabled(True)
+        self.view = None                        # "active", "done" or a custom tab's name (main.py)
+        self.setDragEnabled(True)               # Done tasks can be dragged onto another tab
+        self.setDefaultDropAction(Qt.DropAction.MoveAction)
+        if done_mode:
+            self.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
+        else:
             self.setAcceptDrops(True)
             self.viewport().setAcceptDrops(True)
             self.setDropIndicatorShown(True)
             self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
-            self.setDefaultDropAction(Qt.DropAction.MoveAction)
 
     # --- helpers
     def all_items(self):
@@ -451,6 +455,67 @@ class TaskTree(QTreeWidget):
         self.setState(QAbstractItemView.State.NoState)
         self.viewport().update()
         QTimer.singleShot(0, lambda: self.dropRequested.emit(ids, tid, mode))
+
+
+class TaskTabBar(QTabBar):
+    """Tab bar that takes tasks dragged from a list and dropped on another tab's name."""
+    tasksDropped = Signal(int, object)          # tab index, the TaskTree they came from
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAcceptDrops(True)
+        self._hover = -1
+
+    def _target(self, e):
+        i = self.tabAt(e.position().toPoint())
+        src = e.source()
+        ok = isinstance(src, TaskTree) and i >= 0 and i != self.currentIndex()
+        return i if ok else -1
+
+    def _set_hover(self, i):
+        if i != self._hover:
+            self._hover = i
+            self.update()
+
+    def dragEnterEvent(self, e):
+        if isinstance(e.source(), TaskTree):
+            e.accept()
+        else:
+            e.ignore()
+
+    def dragMoveEvent(self, e):
+        i = self._target(e)
+        self._set_hover(i)
+        if i >= 0:
+            e.setDropAction(Qt.DropAction.MoveAction)
+            e.accept()
+        else:
+            e.ignore()
+
+    def dragLeaveEvent(self, e):
+        self._set_hover(-1)
+
+    def dropEvent(self, e):
+        i = self._target(e)
+        self._set_hover(-1)
+        if i < 0:
+            e.ignore()
+            return
+        src = e.source()
+        # Tell Qt nothing was moved, so the list it came from doesn't remove the items itself.
+        e.setDropAction(Qt.DropAction.IgnoreAction)
+        e.accept()
+        QTimer.singleShot(0, lambda: self.tasksDropped.emit(i, src))
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        if self._hover >= 0:                     # outline the tab the tasks would go to
+            p = QPainter(self)
+            pen = QPen(self.palette().color(QPalette.ColorRole.Highlight))
+            pen.setWidth(2)
+            p.setPen(pen)
+            p.drawRect(self.tabRect(self._hover).adjusted(1, 1, -2, -2))
+            p.end()
 
 
 class FileDropList:
