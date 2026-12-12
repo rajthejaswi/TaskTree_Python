@@ -115,7 +115,11 @@ latest copy whenever you open it.
 
 Safety checks:
 - Each app records when it opens and closes the list. If the other device still has it open, you get a
-  warning before continuing.
+  warning before continuing. Often it was closed there and OneDrive hasn't caught up yet: wait a minute
+  and press **Check again**, which opens the list as soon as the "closed" record arrives. **Continue
+  anyway** risks working on an older copy.
+- If Windows shuts down, restarts or signs out with the app open, the app still records that it closed
+  the list. (If the shutdown is cancelled, it marks the list open again a minute later.)
 - If OneDrive ever keeps conflict copies (e.g. `tasklist-DESKTOP-1234.db`), the app tells you at
   start-up. You can open one via **Settings → Data → Open a different database file…**.
 - The database uses a single-file journal mode, so OneDrive never syncs it half-written.

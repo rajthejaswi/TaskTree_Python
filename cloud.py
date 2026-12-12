@@ -94,22 +94,54 @@ def conflict_copies(path: str) -> list[str]:
 
 
 # -------------------------------------------------------------- open/close
-def mark_open(db, parent=None) -> bool:
-    """Record that this desktop has the database open. Warns (and lets you back out)
-    if another device opened it and never closed it. Returns False to cancel."""
-    st = db.get_setting("sync_state") or {}
-    if st.get("open") and st.get("device") and st.get("device") != DEVICE_NAME:
+def open_elsewhere(st: dict) -> bool:
+    """True if the record says another device has the list open."""
+    return bool(st.get("open") and st.get("device") and st.get("device") != DEVICE_NAME)
+
+
+def confirm_open(path: str, parent=None) -> bool:
+    """If the file on disk says another device has the list open, warn and offer to check again.
+
+    The usual cause is OneDrive lag: that device closed the list but its "closed" record hasn't
+    reached this computer yet. "Check again" re-reads the file (nothing here holds it open), so
+    you can go straight in once OneDrive catches up. Returns False to cancel."""
+    checked_at = None
+    while True:
+        st = peek_state(path)
+        if not open_elsewhere(st):
+            return True
         box = QMessageBox(parent)
         box.setIcon(QMessageBox.Icon.Warning)
         box.setWindowTitle("Task list may be open elsewhere")
-        box.setText(f"{st.get('device')} opened this task list on {pretty_time(st.get('opened_at'))} "
-                    "and hasn't closed it.")
-        box.setInformativeText("If you continue, changes made there and here can't be merged and some "
-                               "may be lost. Close it there first if you can.\n\nContinue anyway?")
-        box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-        box.setDefaultButton(QMessageBox.StandardButton.No)
-        if box.exec() != QMessageBox.StandardButton.Yes:
+        text = (f"{st.get('device')} opened this task list on {pretty_time(st.get('opened_at'))} "
+                "and hasn't closed it.")
+        if checked_at:
+            text += f"\n\nStill the same when checked again at {checked_at}."
+        box.setText(text)
+        box.setInformativeText(
+            "If you already closed it there, OneDrive may not have caught up yet. Make sure that "
+            "device is on and its OneDrive is up to date, wait a minute, then press Check again.\n\n"
+            "If you continue now, this computer may be using an older copy, and changes made there "
+            "may be lost.")
+        check = box.addButton("Check again", QMessageBox.ButtonRole.AcceptRole)
+        go = box.addButton("Continue anyway", QMessageBox.ButtonRole.DestructiveRole)
+        box.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(check)
+        box.exec()
+        if box.clickedButton() is check:
+            checked_at = _dt.datetime.now().strftime("%H:%M:%S")
+            continue
+        return box.clickedButton() is go
+
+
+def mark_open(db, parent=None, warn: bool = True) -> bool:
+    """Record that this desktop has the database open. With warn, first warns (and lets you
+    check again or back out) if another device opened it and never closed it.
+    Returns False to cancel."""
+    if warn and open_elsewhere(db.get_setting("sync_state") or {}):
+        if not confirm_open(db.path, parent):
             return False
+    st = db.get_setting("sync_state") or {}
     st.update(device=DEVICE_NAME, open=True, opened_at=now_iso(), token=uuid.uuid4().hex)
     db.set_setting("sync_state", st)
     return True

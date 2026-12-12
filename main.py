@@ -1125,10 +1125,33 @@ class MainWindow(QMainWindow):
         return True
 
     def closeEvent(self, e):
-        self._save_widths()
-        self.db.set_setting("window_geometry", bytes(self.saveGeometry().toBase64()).decode())
-        cloud.mark_closed(self.db)
+        self.save_and_mark_closed()
         super().closeEvent(e)
+
+    def save_and_mark_closed(self):
+        """Save the window layout and record that this desktop closed the list. Runs when the
+        window closes, and also when Windows shuts down, restarts or signs out with it open."""
+        if getattr(self, "_marked_closed", False):
+            return
+        try:
+            self._save_widths()
+            self.db.set_setting("window_geometry", bytes(self.saveGeometry().toBase64()).decode())
+        except Exception:      # noqa: BLE001 - marking the list closed is what matters
+            pass
+        cloud.mark_closed(self.db)
+        self._marked_closed = True
+
+    def on_session_end(self, *_):
+        """Windows is shutting down, restarting or signing out: mark the list closed now, as the
+        window may not get a close event. If the shutdown is cancelled, mark it open again."""
+        self.save_and_mark_closed()
+        QTimer.singleShot(60_000, self._reopen_if_still_running)
+
+    def _reopen_if_still_running(self):
+        if getattr(self, "_marked_closed", False) and self.isVisible():
+            cloud.mark_open(self.db, self, warn=False)
+            self._remember_session()
+            self._marked_closed = False
 
 
 def main():
@@ -1163,9 +1186,12 @@ def main():
             break
         sys.exit(0)
 
+    # Check before opening, so this computer doesn't hold the file while OneDrive catches up.
+    if not cloud.confirm_open(db_path):
+        sys.exit(0)
     db = Database(db_path)
     previous = cloud.last_saved_text(db)
-    if not cloud.mark_open(db):
+    if not cloud.mark_open(db, warn=False):
         db.close()
         sys.exit(0)
     copies = cloud.conflict_copies(db_path)
@@ -1180,6 +1206,8 @@ def main():
     win._remember_session()
     win.update_sync_status()
     win.show()
+    app.commitDataRequest.connect(win.on_session_end)      # Windows shutdown, restart or sign-out
+    app.aboutToQuit.connect(win.save_and_mark_closed)
     rc = app.exec()
     win.db.close()
     sys.exit(rc)
