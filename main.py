@@ -6,6 +6,7 @@ Run:  python main.py [--db path/to/tasks.db]
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import os
 import shutil
 import sys
@@ -21,7 +22,9 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QVBoxLayout, QWidget)
 
 import cloud
+import recur
 import version
+from repeat_ui import RepeatDialog, first_date_for, strip_from
 from version import APP_VERSION
 from db import ACTIVE, DONE, Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
@@ -702,6 +705,11 @@ class MainWindow(QMainWindow):
             if key in TIME_KEYS and shown and te.get(TIME_KEYS[key]):
                 text += " " + te[TIME_KEYS[key]]
             item.setText(col, text)
+            if key == "followup" and t.get("recur"):
+                item.setText(col, ("\u21bb " + text).rstrip())
+                last = (t.get("last_done") or "").replace("T", " ")[:16]
+                item.setToolTip(col, f"Repeats: {recur.describe(t['recur'])}" +
+                                (f"\nLast done {last}" if last else ""))
             if key in rolled:
                 f = item.font(col)
                 f.setItalic(True)
@@ -910,6 +918,19 @@ class MainWindow(QMainWindow):
             self.refresh(select_ids=[])
 
     def set_done(self, ids, done):
+        if done:      # a repeating task moves its NextDue on instead of becoming done
+            moved = {}
+            for tid in ids:
+                t = self._tasks.get(tid)
+                if t and not t["done"] and t.get("recur"):
+                    new = self.db.repeat_task(tid)
+                    if new:
+                        moved[tid] = new
+            ids = [i for i in ids if i not in moved]
+            if moved and not ids:
+                self.refresh(select_ids=list(moved), tree_for_select=self.current_tree())
+                self._say_moved_on(moved)
+                return
         for tid in ids:
             self.db.set_done(tid, done)
         view = self.current_view()
@@ -922,6 +943,44 @@ class MainWindow(QMainWindow):
             self.refresh(select_ids=ids, tree_for_select=self.current_tree())
             what = "done" if done else "not done"
             self.statusBar().showMessage(f"Marked {len(ids)} task(s) {what}", 4000)
+
+    def _say_moved_on(self, moved: dict, skipped: bool = False):
+        fmt = self.settings["date_format"]
+        if len(moved) == 1:
+            (tid, iso), = moved.items()
+            name = self._tasks.get(tid, {}).get("task", "")
+            what = "Skipped" if skipped else "Done"
+            self.statusBar().showMessage(
+                f"{what}: {name} \u21bb next {QDate.fromString(iso, 'yyyy-MM-dd').toString(fmt)}", 8000)
+        else:
+            self.statusBar().showMessage(f"{len(moved)} repeating task(s) moved to their next date", 8000)
+
+    def set_repeat(self, tree, ids, rule):
+        for tid in ids:
+            fields = {"recur": rule}
+            if rule and not self._tasks[tid].get("followup"):
+                fields["followup"] = first_date_for(rule, "")
+            self.db.update_task(tid, **fields)
+        self.refresh(select_ids=ids, tree_for_select=tree)
+        self.statusBar().showMessage(
+            f"{len(ids)} task(s): {recur.describe(rule) if rule else 'no longer repeat'}", 6000)
+
+    def _ask_repeat(self, tree, ids):
+        t = self._tasks[ids[0]]
+        base = date.fromisoformat(t["followup"]) if t.get("followup") else date.today()
+        dlg = RepeatDialog(self, t.get("recur", ""), base)
+        if dlg.exec():
+            self.set_repeat(tree, ids, dlg.rule())
+
+    def skip_repeat(self, tree, ids):
+        moved = {}
+        for tid in ids:
+            new = self.db.repeat_task(tid, skip=True)
+            if new:
+                moved[tid] = new
+        self.refresh(select_ids=ids, tree_for_select=tree)
+        if moved:
+            self._say_moved_on(moved, skipped=True)
 
     def toggle_done_selected(self):
         tree = self.current_tree()
@@ -1086,6 +1145,25 @@ class MainWindow(QMainWindow):
 
         date_menu("Set NextDue", "followup")
         date_menu("Set Deadline", "complete_by")
+
+        rp = menu.addMenu("Repeat")
+        cur = common("recur")
+        first = tasks[0].get("followup")
+        base = date.fromisoformat(first) if first else date.today()
+        for label, rule in recur.presets(base):
+            a = rp.addAction(label)
+            a.setCheckable(True)
+            a.setChecked(isinstance(cur, str) and strip_from(cur) == rule)
+            a.triggered.connect(lambda _=False, r=rule: self.set_repeat(tree, ids, r))
+        rp.addAction("Custom…").triggered.connect(lambda: self._ask_repeat(tree, ids))
+        rp.addSeparator()
+        repeating = [i for i in ids if self._tasks[i].get("recur")]
+        a = rp.addAction("Skip to the next date")
+        a.setEnabled(bool(repeating))
+        a.triggered.connect(lambda: self.skip_repeat(tree, repeating))
+        a = rp.addAction("Stop repeating")
+        a.setEnabled(bool(repeating))
+        a.triggered.connect(lambda: self.set_repeat(tree, repeating, ""))
 
         menu.exec(tree.viewport().mapToGlobal(pos))
 

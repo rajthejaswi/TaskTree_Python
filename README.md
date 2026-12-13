@@ -150,6 +150,25 @@ it up to date like everything else.
 opened with. If this computer's copy is older than one the phone or another computer has used, a warning
 appears when the list is opened or reloaded: run `checkout.bat` (and restart) to catch up.
 
+## Repeating tasks
+
+Give a task a repeat and ticking it done moves its NextDue to the next date instead of moving it to Done.
+
+- **Set it:** right-click a task → **Repeat** → pick a choice (Daily, Every weekday, Weekly on Tue,
+  Monthly on the 15th, Monthly on the 2nd Tue, Yearly…) or **Custom…** (every N days/weeks/months/years,
+  chosen weekdays, a day of the month or "the 2nd Tuesday"/"the last Friday"). Or use the **Repeat** button
+  in the task's details. A task without a NextDue gets the first date of the repeat.
+- **Tick it:** NextDue jumps to the next date after today (missed dates are skipped, so you never tick
+  it five times to catch up). A Deadline moves by the same number of days. Its subtasks are un-ticked,
+  ready for next time. The status bar shows the new date, and the details show when it was last done.
+- **From the due date or from when done:** by default the dates follow the NextDue (a bill due on the 15th
+  stays on the 15th even if paid on the 17th). Tick "Count from when I tick it done" for chores like
+  "every 4 weeks".
+- **Skip once:** right-click → Repeat → **Skip to the next date** (not counted as done).
+- **Stop:** right-click → Repeat → **Stop repeating**; then a tick moves it to Done as usual.
+- Repeating tasks show **↻** before their NextDue (hover for the rule).
+- The rule is stored in the shared database (column `recur`), so the phone app shows and uses the same repeat.
+
 ## Dates from subtasks
 
 A task with subtasks but no NextDue or Deadline of its own shows one worked out from its subtasks:

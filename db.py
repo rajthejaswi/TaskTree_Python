@@ -10,6 +10,8 @@ import json
 import sqlite3
 from typing import Any, Iterable
 
+import recur
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,7 +35,9 @@ CREATE TABLE IF NOT EXISTS tasks (
     created_at    TEXT,
     modified_at   TEXT,
     completed_at  TEXT,
-    tab           TEXT    NOT NULL DEFAULT ''    -- custom tab name; '' = Active or Done (by done)
+    tab           TEXT    NOT NULL DEFAULT '',   -- custom tab name; '' = Active or Done (by done)
+    recur         TEXT    NOT NULL DEFAULT '',   -- repeat rule (see recur.py); '' = doesn't repeat
+    last_done     TEXT    NOT NULL DEFAULT ''    -- when a repeating task was last ticked done
 );
 CREATE INDEX IF NOT EXISTS ix_tasks_parent ON tasks(parent_id, position);
 
@@ -75,7 +79,7 @@ CREATE TABLE IF NOT EXISTS settings (
 # Editable task fields, in display order.
 TASK_FIELDS = ["context", "priority", "category", "task", "verb",
                "followup", "complete_by", "assigned_to", "followup_time", "complete_by_time", "status"]
-_UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded", "tab"}
+_UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded", "tab", "recur", "last_done"}
 
 # Views (tabs) of the task list: the two system tabs, then custom tabs by name.
 ACTIVE, DONE = "active", "done"
@@ -120,7 +124,9 @@ class Database:
     ADDED_COLUMNS = {"followup_time": "TEXT NOT NULL DEFAULT ''",
                      "complete_by_time": "TEXT NOT NULL DEFAULT ''",
                      "status": "TEXT NOT NULL DEFAULT ''",
-                     "tab": "TEXT NOT NULL DEFAULT ''"}
+                     "tab": "TEXT NOT NULL DEFAULT ''",
+                     "recur": "TEXT NOT NULL DEFAULT ''",
+                     "last_done": "TEXT NOT NULL DEFAULT ''"}
     # Same idea for the other tables.
     ADDED_TABLE_COLUMNS = {"urls": {"title": "TEXT NOT NULL DEFAULT ''"},
                            "attachments": {"title": "TEXT NOT NULL DEFAULT ''"}}
@@ -160,7 +166,7 @@ class Database:
             """SELECT t.id, t.parent_id, t.position, t.context, t.priority,
                       t.category, t.task, t.verb, t.followup, t.followup_time, t.complete_by, t.complete_by_time,
                       t.assigned_to, t.status, t.notes_plain, t.done, t.expanded,
-                      t.completed_at, t.tab,
+                      t.completed_at, t.tab, t.recur, t.last_done,
                       (SELECT COUNT(*) FROM urls u WHERE u.task_id = t.id) AS n_urls,
                       (SELECT COUNT(*) FROM attachments a WHERE a.task_id = t.id) AS n_att
                FROM tasks t
@@ -297,6 +303,38 @@ class Database:
             child, parent = parent, p["parent_id"]
         if top_done is not None:
             self.move_tasks([task_id], parent, top_done, "after")
+
+    # ------------------------------------------------------------- repeating
+    def repeat_task(self, task_id: int, today: _dt.date | None = None, skip: bool = False) -> str | None:
+        """Tick a repeating task done (or skip one occurrence): instead of becoming done it moves its
+        NextDue to the next date (Deadline moves by the same number of days). A completion also
+        records last_done and un-ticks its subtasks for the next round. Returns the new NextDue,
+        or None if the task doesn't repeat."""
+        t = self.get_task(task_id)
+        rule = recur.parse(t["recur"] if t is not None and "recur" in t.keys() else "")
+        if not rule:
+            return None
+        today = today or _dt.date.today()
+        try:
+            old = _dt.date.fromisoformat(t["followup"]) if t["followup"] else None
+        except ValueError:
+            old = None
+        new = recur.advance(rule, old, today, skip)
+        fields = {"followup": new.isoformat()}
+        if t["complete_by"]:
+            try:
+                shift = new - (old or today)
+                fields["complete_by"] = (_dt.date.fromisoformat(t["complete_by"]) + shift).isoformat()
+            except ValueError:
+                pass
+        if not skip:
+            fields["last_done"] = _now()
+            sub = self.descendants(task_id)
+            if sub:
+                q = ",".join("?" * len(sub))
+                self.conn.execute(f"UPDATE tasks SET done=0, completed_at=NULL WHERE id IN ({q})", sub)
+        self.update_task(task_id, **fields)
+        return new.isoformat()
 
     # ------------------------------------------------------------------ tabs
     # A task is in exactly one tab. tasks.tab holds a custom tab's name, or '' for the system

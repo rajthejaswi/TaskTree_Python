@@ -5,6 +5,7 @@ import copy
 import os
 import re
 import tempfile
+from datetime import date
 
 from PySide6.QtCore import QUrl, Qt, Signal
 from PySide6.QtGui import (QColor, QDesktopServices, QFont, QKeySequence,
@@ -19,6 +20,8 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
                                QWidget)
 
 import cloud
+import recur
+from repeat_ui import RepeatDialog, first_date_for
 from version import APP_VERSION
 from widgets import (COLUMNS, OLD_COLUMN_KEYS, ICON_ATTACH as ICON_ATT, FileDropList, NullableDateEdit,
                      PrioritySpin, TIME_KEYS, TimeEdit, make_lookup_combo)
@@ -599,6 +602,17 @@ class DetailDialog(QDialog):
         grid.addWidget(self.status, 2, 5)
         grid.addWidget(lab("Assigned"), 2, 6)
         grid.addWidget(self.assigned, 2, 7)
+        # Repeat: a button showing the rule; click to change it.
+        self.recur = t.get("recur", "") or ""
+        self.repeat_btn = QPushButton(self)
+        self.repeat_btn.setToolTip("Make this task repeat: ticking it done moves its NextDue to the next date")
+        self.repeat_btn.clicked.connect(self._pick_repeat)
+        last = (t.get("last_done") or "").replace("T", " ")[:16]
+        self.last_done_lbl = QLabel(f"Last done {last}" if last else "", self)
+        grid.addWidget(lab("Repeat"), 3, 0)
+        grid.addWidget(self.repeat_btn, 3, 1, 1, 3)
+        grid.addWidget(self.last_done_lbl, 3, 4, 1, 4)
+        self._show_repeat()
         for c in (1, 3, 5, 7):
             grid.setColumnStretch(c, 1)
         root.addLayout(grid)
@@ -848,6 +862,21 @@ class DetailDialog(QDialog):
         for it in items:
             self.att_list.takeItem(self.att_list.row(it))
 
+    # ---- repeat
+    def _show_repeat(self):
+        self.repeat_btn.setText("\u21bb " + recur.describe(self.recur) if self.recur else "Doesn't repeat")
+
+    def _pick_repeat(self):
+        iso = self.followup.iso()
+        base = date.fromisoformat(iso) if iso else date.today()
+        dlg = RepeatDialog(self, self.recur, base)
+        if dlg.exec():
+            self.recur = dlg.rule()
+            self._show_repeat()
+            if self.recur and not iso:              # a repeating task needs a NextDue
+                self.followup.set_iso(first_date_for(self.recur, ""))
+                self.followup._touched = True
+
     # ---- unsaved changes
     def _snapshot(self):
         """Everything the user can change, to compare against when closing."""
@@ -858,7 +887,7 @@ class DetailDialog(QDialog):
             self.followup.iso(),
             self.followup_time.text().strip(),
             self.complete_by.iso(), self.complete_by_time.text().strip(),
-            self.assigned.text().strip(), self.notes.html(),
+            self.assigned.text().strip(), self.notes.html(), self.recur,
             tuple((self._url_of(self.url_list.item(i)), self._title_of(self.url_list.item(i)))
                   for i in range(self.url_list.count())),
             tuple((a.get("id"), a.get("filename"), a.get("title") or "") for a in atts if a),
@@ -918,7 +947,10 @@ class DetailDialog(QDialog):
             "assigned_to": self.assigned.text().strip(),
             "notes_html": self.notes.html(),
             "notes_plain": self.notes.plain(),
+            "recur": self.recur,
         }
+        if self.recur and not fields["followup"]:
+            fields["followup"] = first_date_for(self.recur, "")
         if self.task_id:
             self.db.update_task(self.task_id, **fields)
         else:

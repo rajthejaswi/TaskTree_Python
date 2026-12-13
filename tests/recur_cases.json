@@ -1,0 +1,4387 @@
+{
+"advance": [
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "",
+"today": "2026-02-20",
+"skip": false,
+"want": "2026-02-23"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-01-31",
+"today": "2027-01-19",
+"skip": true,
+"want": "2027-02-08"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2026-02-24",
+"today": "2026-06-23",
+"skip": false,
+"want": "2026-06-28"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2026-01-14",
+"today": "2026-02-03",
+"skip": false,
+"want": "2027-01-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2027-03-17",
+"today": "2027-05-22",
+"skip": true,
+"want": "2027-06-08"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-12-06",
+"today": "2027-11-27",
+"skip": false,
+"want": "2027-12-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2027-01-31",
+"today": "2027-04-13",
+"skip": false,
+"want": "2027-05-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "",
+"today": "2026-02-08",
+"skip": false,
+"want": "2026-02-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-07-26",
+"today": "2026-10-30",
+"skip": false,
+"want": "2026-11-02"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2027-12-29",
+"today": "2028-02-15",
+"skip": false,
+"want": "2028-02-25"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-12-17",
+"today": "2027-01-28",
+"skip": false,
+"want": "2027-02-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2029-02-14",
+"today": "2029-04-18",
+"skip": false,
+"want": "2029-05-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-03-07",
+"today": "2026-05-28",
+"skip": false,
+"want": "2026-05-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2029-03-07",
+"today": "2029-05-06",
+"skip": false,
+"want": "2029-05-13"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-02-29",
+"today": "2028-04-12",
+"skip": false,
+"want": "2030-02-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2029-04-12",
+"today": "2029-07-03",
+"skip": false,
+"want": "2029-08-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2026-07-06",
+"today": "2026-07-14",
+"skip": false,
+"want": "2026-07-20"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-05-14",
+"today": "2028-07-31",
+"skip": false,
+"want": "2028-08-06"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2029-02-07",
+"today": "2029-01-20",
+"skip": false,
+"want": "2030-02-07"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2029-01-04",
+"today": "2029-03-12",
+"skip": true,
+"want": "2029-03-13"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-01-07",
+"today": "2026-02-23",
+"skip": false,
+"want": "2026-03-07"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2026-08-06",
+"today": "2026-10-01",
+"skip": false,
+"want": "2026-10-08"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2026-11-10",
+"today": "2026-12-01",
+"skip": false,
+"want": "2026-12-29"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2027-10-26",
+"today": "2027-11-03",
+"skip": false,
+"want": "2027-12-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2027-05-09",
+"today": "2027-05-09",
+"skip": true,
+"want": "2027-05-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-12-26",
+"today": "2029-01-07",
+"skip": false,
+"want": "2030-12-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2028-12-16",
+"today": "2029-03-14",
+"skip": false,
+"want": "2029-04-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2027-02-16",
+"today": "2027-05-09",
+"skip": false,
+"want": "2027-06-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2028-11-25",
+"today": "2029-01-07",
+"skip": false,
+"want": "2029-01-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "",
+"today": "2026-02-08",
+"skip": false,
+"want": "2026-02-10"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "",
+"today": "2025-12-27",
+"skip": false,
+"want": "2025-12-28"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-05-26",
+"today": "2026-07-16",
+"skip": false,
+"want": "2026-07-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2029-03-15",
+"today": "2029-04-26",
+"skip": false,
+"want": "2029-04-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-07-18",
+"today": "2026-09-26",
+"skip": false,
+"want": "2026-10-18"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2026-04-21",
+"today": "2026-04-26",
+"skip": true,
+"want": "2027-04-21"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-08-12",
+"today": "2026-09-09",
+"skip": false,
+"want": "2026-10-13"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-07-25",
+"today": "2027-07-24",
+"skip": false,
+"want": "2027-08-02"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2029-01-12",
+"today": "2029-01-15",
+"skip": false,
+"want": "2029-02-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2028-09-21",
+"today": "2028-12-12",
+"skip": false,
+"want": "2028-12-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-03-10",
+"today": "2028-06-14",
+"skip": false,
+"want": "2028-06-23"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2028-09-23",
+"today": "2028-11-17",
+"skip": false,
+"want": "2028-12-01"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-01-31",
+"today": "2027-01-25",
+"skip": true,
+"want": "2027-02-03"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-12-23",
+"today": "2029-04-12",
+"skip": true,
+"want": "2030-12-23"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "",
+"today": "2025-12-29",
+"skip": false,
+"want": "2026-01-19"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2029-03-12",
+"today": "2029-03-02",
+"skip": false,
+"want": "2029-03-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2029-03-03",
+"today": "2029-04-18",
+"skip": false,
+"want": "2029-05-03"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-12-31",
+"today": "2027-02-25",
+"skip": false,
+"want": "2027-03-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "",
+"today": "2026-01-06",
+"skip": true,
+"want": "2026-01-08"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2026-09-29",
+"today": "2026-09-26",
+"skip": false,
+"want": "2026-10-04"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2028-06-16",
+"today": "2028-08-12",
+"skip": false,
+"want": "2028-08-25"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "",
+"today": "2026-02-26",
+"skip": false,
+"want": "2026-03-26"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2026-10-03",
+"today": "2026-10-10",
+"skip": false,
+"want": "2026-10-12"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-03-08",
+"today": "2027-04-09",
+"skip": false,
+"want": "2027-04-19"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2027-05-30",
+"today": "2027-05-23",
+"skip": true,
+"want": "2027-05-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-02-29",
+"today": "2028-04-16",
+"skip": false,
+"want": "2028-04-29"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-05-25",
+"today": "2028-06-02",
+"skip": true,
+"want": "2029-05-25"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2028-01-27",
+"today": "2028-02-13",
+"skip": false,
+"want": "2028-02-21"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-03-23",
+"today": "2026-04-25",
+"skip": false,
+"want": "2026-04-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2029-02-20",
+"today": "2029-05-15",
+"skip": false,
+"want": "2029-05-16"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-04-30",
+"today": "2027-05-25",
+"skip": false,
+"want": "2027-05-28"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2027-11-12",
+"today": "2028-02-05",
+"skip": false,
+"want": "2028-02-06"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-08-10",
+"today": "2026-07-30",
+"skip": false,
+"want": "2026-08-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2028-07-31",
+"today": "2028-09-07",
+"skip": false,
+"want": "2028-09-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2027-07-25",
+"today": "2027-09-14",
+"skip": false,
+"want": "2027-09-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2029-01-03",
+"today": "2028-12-21",
+"skip": true,
+"want": "2029-01-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2026-12-31",
+"today": "2027-04-01",
+"skip": false,
+"want": "2027-04-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-12-31",
+"today": "2027-01-28",
+"skip": false,
+"want": "2027-02-09"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "",
+"today": "2026-04-28",
+"skip": false,
+"want": "2026-05-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2026-05-24",
+"today": "2026-07-27",
+"skip": false,
+"want": "2026-08-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2027-09-08",
+"today": "2027-12-01",
+"skip": false,
+"want": "2027-12-02"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2027-01-28",
+"today": "2027-04-15",
+"skip": false,
+"want": "2027-05-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2027-09-09",
+"today": "2027-08-20",
+"skip": false,
+"want": "2027-09-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2029-04-02",
+"today": "2029-06-03",
+"skip": false,
+"want": "2029-06-10"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-11-12",
+"today": "2028-12-05",
+"skip": false,
+"want": "2029-11-12"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-02-29",
+"today": "2028-04-28",
+"skip": false,
+"want": "2028-04-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2026-04-05",
+"today": "2026-07-15",
+"skip": false,
+"want": "2026-07-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2029-03-24",
+"today": "2029-06-10",
+"skip": false,
+"want": "2029-06-11"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-01-12",
+"today": "2026-01-19",
+"skip": false,
+"want": "2026-02-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2028-11-26",
+"today": "2029-01-08",
+"skip": false,
+"want": "2029-01-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2028-08-09",
+"today": "2028-10-09",
+"skip": false,
+"want": "2028-10-10"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-10-30",
+"today": "2029-02-27",
+"skip": false,
+"want": "2029-10-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-08-30",
+"today": "2028-10-12",
+"skip": false,
+"want": "2028-11-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2028-12-03",
+"today": "2029-01-13",
+"skip": false,
+"want": "2029-01-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-04-26",
+"today": "2027-06-26",
+"skip": false,
+"want": "2027-06-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-04-19",
+"today": "2027-05-08",
+"skip": false,
+"want": "2027-05-10"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-11-09",
+"today": "2028-02-03",
+"skip": true,
+"want": "2028-02-07"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2029-04-11",
+"today": "2029-03-27",
+"skip": false,
+"want": "2029-05-11"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-01-13",
+"today": "2026-03-10",
+"skip": false,
+"want": "2026-03-20"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2029-01-23",
+"today": "2029-02-28",
+"skip": false,
+"want": "2029-03-23"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2026-03-01",
+"today": "2026-05-23",
+"skip": false,
+"want": "2026-05-31"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2027-01-31",
+"today": "2027-01-17",
+"skip": true,
+"want": "2028-01-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-08-03",
+"today": "2028-09-18",
+"skip": false,
+"want": "2028-10-03"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2027-11-23",
+"today": "2028-02-08",
+"skip": false,
+"want": "2028-02-13"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-06-17",
+"today": "2026-10-13",
+"skip": true,
+"want": "2026-10-17"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2026-05-21",
+"today": "2026-05-11",
+"skip": false,
+"want": "2026-05-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-02-11",
+"today": "2026-03-24",
+"skip": true,
+"want": "2026-04-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2027-03-23",
+"today": "2027-05-07",
+"skip": false,
+"want": "2027-05-10"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2026-08-23",
+"today": "2026-09-13",
+"skip": false,
+"want": "2026-10-04"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2027-10-01",
+"today": "2027-12-16",
+"skip": false,
+"want": "2027-12-17"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "",
+"today": "2026-02-12",
+"skip": true,
+"want": "2026-02-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2026-09-05",
+"today": "2026-08-26",
+"skip": false,
+"want": "2026-09-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-05-22",
+"today": "2026-07-28",
+"skip": true,
+"want": "2026-08-22"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-08-05",
+"today": "2026-10-16",
+"skip": false,
+"want": "2026-11-05"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-06-10",
+"today": "2028-10-01",
+"skip": false,
+"want": "2029-06-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2029-01-07",
+"today": "2029-04-16",
+"skip": false,
+"want": "2029-04-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-05-18",
+"today": "2027-05-20",
+"skip": false,
+"want": "2027-05-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-08-09",
+"today": "2028-10-25",
+"skip": false,
+"want": "2029-08-09"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-01-08",
+"today": "2027-03-19",
+"skip": false,
+"want": "2029-01-08"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2027-07-20",
+"today": "2027-11-09",
+"skip": false,
+"want": "2027-12-14"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-04-12",
+"today": "2028-05-23",
+"skip": false,
+"want": "2028-05-25"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-02-29",
+"today": "2028-05-22",
+"skip": false,
+"want": "2030-02-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-01-26",
+"today": "2028-05-20",
+"skip": false,
+"want": "2028-05-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2028-07-18",
+"today": "2028-08-31",
+"skip": false,
+"want": "2028-09-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2029-01-02",
+"today": "2029-01-29",
+"skip": false,
+"want": "2029-02-04"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-12-10",
+"today": "2028-12-15",
+"skip": false,
+"want": "2030-12-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2027-01-03",
+"today": "2027-04-29",
+"skip": true,
+"want": "2027-05-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2029-02-07",
+"today": "2029-02-19",
+"skip": false,
+"want": "2029-02-22"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2026-01-26",
+"today": "2026-05-06",
+"skip": false,
+"want": "2028-01-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-04-16",
+"today": "2026-07-27",
+"skip": true,
+"want": "2026-08-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-06-01",
+"today": "2026-05-25",
+"skip": false,
+"want": "2026-06-04"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-06-24",
+"today": "2026-07-04",
+"skip": false,
+"want": "2026-07-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2027-04-08",
+"today": "2027-06-24",
+"skip": false,
+"want": "2027-07-08"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-05-28",
+"today": "2028-05-23",
+"skip": false,
+"want": "2029-05-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2027-03-02",
+"today": "2027-04-18",
+"skip": false,
+"want": "2027-04-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-02-29",
+"today": "2028-05-23",
+"skip": false,
+"want": "2028-06-13"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-04-20",
+"today": "2027-06-11",
+"skip": false,
+"want": "2029-04-20"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "",
+"today": "2026-02-09",
+"skip": false,
+"want": "2027-02-09"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-02-10",
+"today": "2027-06-09",
+"skip": false,
+"want": "2027-06-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2028-02-29",
+"today": "2028-04-27",
+"skip": false,
+"want": "2028-04-28"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-12-31",
+"today": "2027-02-26",
+"skip": false,
+"want": "2027-03-08"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2028-10-08",
+"today": "2028-09-28",
+"skip": false,
+"want": "2028-10-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-12-31",
+"today": "2026-12-16",
+"skip": false,
+"want": "2027-01-12"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2026-12-25",
+"today": "2027-03-28",
+"skip": false,
+"want": "2027-03-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-06-11",
+"today": "2028-09-24",
+"skip": false,
+"want": "2028-10-15"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-11-14",
+"today": "2027-11-20",
+"skip": false,
+"want": "2029-11-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-10-11",
+"today": "2029-01-01",
+"skip": false,
+"want": "2029-01-09"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "",
+"today": "2026-01-03",
+"skip": false,
+"want": "2026-02-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-04-07",
+"today": "2028-03-18",
+"skip": false,
+"want": "2028-04-11"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2026-04-22",
+"today": "2026-07-03",
+"skip": false,
+"want": "2026-08-01"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2026-04-16",
+"today": "2026-08-14",
+"skip": true,
+"want": "2028-04-16"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2026-12-31",
+"today": "2027-02-10",
+"skip": false,
+"want": "2027-02-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2029-02-05",
+"today": "2029-03-14",
+"skip": false,
+"want": "2029-04-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2026-08-29",
+"today": "2026-09-17",
+"skip": false,
+"want": "2026-09-18"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2027-07-14",
+"today": "2027-10-25",
+"skip": false,
+"want": "2027-11-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-10-24",
+"today": "2027-02-11",
+"skip": false,
+"want": "2027-02-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-07-20",
+"today": "2027-10-14",
+"skip": false,
+"want": "2027-10-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2026-01-06",
+"today": "2026-03-03",
+"skip": false,
+"want": "2026-03-31"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2028-09-29",
+"today": "2029-01-01",
+"skip": false,
+"want": "2029-01-11"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2029-01-17",
+"today": "2029-03-20",
+"skip": false,
+"want": "2029-03-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2027-04-24",
+"today": "2027-07-18",
+"skip": true,
+"want": "2027-08-15"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-02-20",
+"today": "2028-03-09",
+"skip": false,
+"want": "2030-02-20"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-11-11",
+"today": "2028-02-11",
+"skip": true,
+"want": "2028-02-12"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "",
+"today": "2026-01-17",
+"skip": false,
+"want": "2027-01-17"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "",
+"today": "2026-02-17",
+"skip": false,
+"want": "2026-02-20"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-11-04",
+"today": "2028-02-28",
+"skip": false,
+"want": "2028-03-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-09-26",
+"today": "2028-09-15",
+"skip": false,
+"want": "2028-10-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2027-08-12",
+"today": "2027-08-15",
+"skip": false,
+"want": "2027-09-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2026-07-25",
+"today": "2026-09-19",
+"skip": false,
+"want": "2026-09-21"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-04-25",
+"today": "2026-07-09",
+"skip": false,
+"want": "2026-07-12"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2029-03-05",
+"today": "2029-03-31",
+"skip": false,
+"want": "2029-04-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-02-23",
+"today": "2028-04-04",
+"skip": false,
+"want": "2028-04-06"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2028-08-02",
+"today": "2028-11-07",
+"skip": false,
+"want": "2028-11-17"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2028-08-10",
+"today": "2028-12-07",
+"skip": false,
+"want": "2028-12-08"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2027-09-05",
+"today": "2027-12-02",
+"skip": false,
+"want": "2028-09-05"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2027-02-12",
+"today": "2027-05-26",
+"skip": true,
+"want": "2028-02-12"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2029-03-23",
+"today": "2029-05-17",
+"skip": true,
+"want": "2029-05-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2029-03-05",
+"today": "2029-02-25",
+"skip": false,
+"want": "2029-05-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-08-10",
+"today": "2027-09-17",
+"skip": false,
+"want": "2029-08-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2027-01-25",
+"today": "2027-02-09",
+"skip": false,
+"want": "2027-02-26"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-01-31",
+"today": "2027-02-13",
+"skip": true,
+"want": "2027-02-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-04-30",
+"today": "2028-05-13",
+"skip": false,
+"want": "2028-06-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2027-07-13",
+"today": "2027-08-27",
+"skip": false,
+"want": "2027-09-24"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-08-28",
+"today": "2027-11-02",
+"skip": false,
+"want": "2029-08-28"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2026-10-16",
+"today": "2026-11-22",
+"skip": false,
+"want": "2027-10-16"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2029-02-15",
+"today": "2029-05-07",
+"skip": true,
+"want": "2029-05-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2028-01-25",
+"today": "2028-03-12",
+"skip": false,
+"want": "2028-04-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2027-04-24",
+"today": "2027-06-26",
+"skip": false,
+"want": "2027-07-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2028-08-08",
+"today": "2028-10-04",
+"skip": false,
+"want": "2028-10-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2026-03-18",
+"today": "2026-07-02",
+"skip": true,
+"want": "2026-07-03"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-10-05",
+"today": "2026-12-18",
+"skip": false,
+"want": "2027-01-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2026-11-13",
+"today": "2026-11-18",
+"skip": false,
+"want": "2026-12-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2027-01-31",
+"today": "2027-03-07",
+"skip": false,
+"want": "2027-03-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-07-23",
+"today": "2026-10-05",
+"skip": false,
+"want": "2026-10-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "",
+"today": "2026-02-20",
+"skip": false,
+"want": "2026-02-27"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2028-02-29",
+"today": "2028-02-14",
+"skip": true,
+"want": "2028-03-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-09-15",
+"today": "2026-10-17",
+"skip": true,
+"want": "2026-11-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2027-03-19",
+"today": "2027-04-27",
+"skip": false,
+"want": "2027-05-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2026-01-06",
+"today": "2026-01-23",
+"skip": false,
+"want": "2026-02-02"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2028-02-29",
+"today": "2028-03-13",
+"skip": true,
+"want": "2028-04-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-02-02",
+"today": "2026-01-26",
+"skip": true,
+"want": "2026-02-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-05-11",
+"today": "2026-07-22",
+"skip": false,
+"want": "2026-08-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2027-03-30",
+"today": "2027-03-21",
+"skip": false,
+"want": "2027-03-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2027-01-31",
+"today": "2027-04-23",
+"skip": false,
+"want": "2027-05-21"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2028-02-29",
+"today": "2028-05-01",
+"skip": false,
+"want": "2028-05-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2029-04-13",
+"today": "2029-06-15",
+"skip": false,
+"want": "2029-06-18"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2028-11-01",
+"today": "2028-11-06",
+"skip": false,
+"want": "2028-12-04"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2029-02-03",
+"today": "2029-03-10",
+"skip": false,
+"want": "2029-03-12"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2028-07-17",
+"today": "2028-07-21",
+"skip": false,
+"want": "2028-08-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-02-06",
+"today": "2028-05-17",
+"skip": true,
+"want": "2028-06-13"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-07-17",
+"today": "2026-09-30",
+"skip": false,
+"want": "2026-10-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "",
+"today": "2026-03-06",
+"skip": false,
+"want": "2026-04-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-05-16",
+"today": "2028-05-09",
+"skip": false,
+"want": "2028-06-16"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2029-03-29",
+"today": "2029-04-17",
+"skip": false,
+"want": "2029-05-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2027-12-19",
+"today": "2028-03-02",
+"skip": true,
+"want": "2028-03-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2028-05-28",
+"today": "2028-05-14",
+"skip": false,
+"want": "2028-05-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "",
+"today": "2026-02-19",
+"skip": false,
+"want": "2026-02-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-02-29",
+"today": "2028-05-21",
+"skip": true,
+"want": "2028-06-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2028-12-22",
+"today": "2029-03-19",
+"skip": false,
+"want": "2029-03-20"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2027-10-27",
+"today": "2027-10-28",
+"skip": false,
+"want": "2027-11-17"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2026-04-12",
+"today": "2026-05-31",
+"skip": false,
+"want": "2026-06-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-06-24",
+"today": "2028-07-29",
+"skip": false,
+"want": "2028-08-24"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2026-08-16",
+"today": "2026-11-28",
+"skip": false,
+"want": "2026-11-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "",
+"today": "2026-03-23",
+"skip": false,
+"want": "2026-03-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "",
+"today": "2026-02-27",
+"skip": false,
+"want": "2026-03-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-08-16",
+"today": "2027-07-28",
+"skip": false,
+"want": "2027-08-20"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-02-18",
+"today": "2028-03-27",
+"skip": false,
+"want": "2028-04-18"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "",
+"today": "2025-12-22",
+"skip": false,
+"want": "2025-12-26"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2027-10-04",
+"today": "2027-12-26",
+"skip": false,
+"want": "2028-10-04"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2027-01-31",
+"today": "2027-02-23",
+"skip": false,
+"want": "2027-02-28"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-02-29",
+"today": "2028-04-11",
+"skip": false,
+"want": "2029-02-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2028-03-21",
+"today": "2028-05-26",
+"skip": false,
+"want": "2028-05-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "",
+"today": "2026-01-10",
+"skip": false,
+"want": "2026-01-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2027-12-17",
+"today": "2028-01-03",
+"skip": false,
+"want": "2028-01-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2026-12-22",
+"today": "2026-12-21",
+"skip": false,
+"want": "2026-12-25"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2029-02-28",
+"today": "2029-06-02",
+"skip": false,
+"want": "2031-02-28"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-10-24",
+"today": "2027-12-23",
+"skip": false,
+"want": "2028-01-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-09-13",
+"today": "2027-09-07",
+"skip": false,
+"want": "2027-09-16"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-01-31",
+"today": "2027-03-25",
+"skip": true,
+"want": "2027-03-29"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-11-04",
+"today": "2028-10-25",
+"skip": false,
+"want": "2028-11-06"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-10-21",
+"today": "2028-02-06",
+"skip": false,
+"want": "2028-02-16"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-12-05",
+"today": "2027-12-06",
+"skip": false,
+"want": "2027-12-08"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "",
+"today": "2026-04-03",
+"skip": false,
+"want": "2026-04-24"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2026-11-22",
+"today": "2027-01-13",
+"skip": false,
+"want": "2027-02-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-04-18",
+"today": "2026-06-22",
+"skip": true,
+"want": "2026-07-14"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2028-03-02",
+"today": "2028-03-20",
+"skip": false,
+"want": "2028-03-21"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-12-18",
+"today": "2028-03-07",
+"skip": true,
+"want": "2028-03-17"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-02-11",
+"today": "2028-04-15",
+"skip": false,
+"want": "2028-04-17"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2028-05-17",
+"today": "2028-05-01",
+"skip": false,
+"want": "2028-05-29"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2027-12-01",
+"today": "2028-03-14",
+"skip": false,
+"want": "2028-03-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2027-08-29",
+"today": "2027-09-03",
+"skip": false,
+"want": "2027-09-06"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2027-01-31",
+"today": "2027-02-13",
+"skip": false,
+"want": "2027-03-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2026-12-06",
+"today": "2026-11-27",
+"skip": false,
+"want": "2026-12-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2027-08-07",
+"today": "2027-11-09",
+"skip": false,
+"want": "2027-11-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2028-08-18",
+"today": "2028-09-16",
+"skip": false,
+"want": "2028-10-15"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2028-08-03",
+"today": "2028-10-19",
+"skip": false,
+"want": "2028-10-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2027-02-13",
+"today": "2027-02-28",
+"skip": false,
+"want": "2027-03-13"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2028-01-31",
+"today": "2028-02-06",
+"skip": false,
+"want": "2028-02-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2028-02-29",
+"today": "2028-04-18",
+"skip": false,
+"want": "2028-05-16"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2028-02-29",
+"today": "2028-06-03",
+"skip": false,
+"want": "2028-07-01"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2028-03-22",
+"today": "2028-05-01",
+"skip": false,
+"want": "2028-05-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-02-27",
+"today": "2026-03-04",
+"skip": false,
+"want": "2026-03-05"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2027-01-31",
+"today": "2027-02-15",
+"skip": false,
+"want": "2027-03-09"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2026-01-11",
+"today": "2025-12-26",
+"skip": false,
+"want": "2028-01-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2028-12-16",
+"today": "2029-02-07",
+"skip": false,
+"want": "2029-02-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "",
+"today": "2026-03-29",
+"skip": false,
+"want": "2026-03-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "",
+"today": "2026-04-18",
+"skip": false,
+"want": "2027-04-18"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2029-03-23",
+"today": "2029-04-08",
+"skip": false,
+"want": "2029-04-09"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2027-05-08",
+"today": "2027-06-04",
+"skip": false,
+"want": "2027-06-05"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-12-31",
+"today": "2027-04-29",
+"skip": false,
+"want": "2027-05-03"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2028-03-10",
+"today": "2028-03-01",
+"skip": false,
+"want": "2028-03-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2026-02-03",
+"today": "2026-01-31",
+"skip": false,
+"want": "2026-02-27"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2027-01-31",
+"today": "2027-05-30",
+"skip": false,
+"want": "2027-05-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-08-09",
+"today": "2028-11-19",
+"skip": false,
+"want": "2028-11-22"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "",
+"today": "2026-04-08",
+"skip": true,
+"want": "2026-04-10"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "",
+"today": "2026-02-01",
+"skip": false,
+"want": "2026-02-08"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-11-21",
+"today": "2029-03-20",
+"skip": false,
+"want": "2029-04-10"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-01-27",
+"today": "2027-01-19",
+"skip": false,
+"want": "2027-01-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-01-24",
+"today": "2028-04-15",
+"skip": false,
+"want": "2028-05-09"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-01-18",
+"today": "2027-05-05",
+"skip": false,
+"want": "2027-06-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2026-06-19",
+"today": "2026-06-19",
+"skip": false,
+"want": "2026-07-17"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2027-01-31",
+"today": "2027-03-27",
+"skip": false,
+"want": "2027-04-04"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-06-28",
+"today": "2028-06-18",
+"skip": false,
+"want": "2028-07-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2028-06-09",
+"today": "2028-06-03",
+"skip": true,
+"want": "2028-06-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2026-11-24",
+"today": "2026-12-10",
+"skip": false,
+"want": "2026-12-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "",
+"today": "2025-12-29",
+"skip": false,
+"want": "2026-12-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2028-02-29",
+"today": "2028-06-03",
+"skip": false,
+"want": "2028-06-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2026-06-07",
+"today": "2026-09-30",
+"skip": false,
+"want": "2026-10-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2027-05-27",
+"today": "2027-05-13",
+"skip": false,
+"want": "2027-06-08"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-01-31",
+"today": "2027-05-05",
+"skip": false,
+"want": "2029-01-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-10-02",
+"today": "2028-10-16",
+"skip": false,
+"want": "2028-10-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-06-30",
+"today": "2028-08-30",
+"skip": false,
+"want": "2029-06-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-08-18",
+"today": "2027-09-07",
+"skip": false,
+"want": "2027-09-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-11-07",
+"today": "2028-12-08",
+"skip": false,
+"want": "2028-12-19"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-02-23",
+"today": "2026-05-08",
+"skip": false,
+"want": "2026-05-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2027-01-31",
+"today": "2027-05-13",
+"skip": false,
+"want": "2027-06-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2027-01-31",
+"today": "2027-01-29",
+"skip": false,
+"want": "2027-02-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2029-02-03",
+"today": "2029-03-01",
+"skip": false,
+"want": "2029-03-29"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2026-04-24",
+"today": "2026-08-14",
+"skip": false,
+"want": "2026-08-24"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2027-04-07",
+"today": "2027-07-28",
+"skip": false,
+"want": "2027-08-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2029-02-02",
+"today": "2029-03-31",
+"skip": false,
+"want": "2029-04-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-12-12",
+"today": "2026-12-31",
+"skip": false,
+"want": "2027-01-04"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-02-29",
+"today": "2028-02-29",
+"skip": true,
+"want": "2028-03-14"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-03-08",
+"today": "2027-06-02",
+"skip": false,
+"want": "2027-06-12"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2029-01-22",
+"today": "2029-03-20",
+"skip": false,
+"want": "2029-03-21"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2026-05-30",
+"today": "2026-06-19",
+"skip": false,
+"want": "2026-07-29"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-11-28",
+"today": "2028-01-27",
+"skip": false,
+"want": "2029-11-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2027-12-09",
+"today": "2027-12-22",
+"skip": false,
+"want": "2028-01-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2027-10-16",
+"today": "2027-10-27",
+"skip": false,
+"want": "2027-11-24"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-04-14",
+"today": "2026-07-01",
+"skip": false,
+"want": "2026-07-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-11-24",
+"today": "2027-01-23",
+"skip": false,
+"want": "2027-01-24"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "2028-11-20",
+"today": "2029-01-17",
+"skip": false,
+"want": "2029-01-22"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-11-01",
+"today": "2028-12-12",
+"skip": false,
+"want": "2028-12-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "",
+"today": "2026-02-22",
+"skip": false,
+"want": "2026-02-27"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2026-01-17",
+"today": "2026-04-17",
+"skip": true,
+"want": "2028-01-17"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2028-04-05",
+"today": "2028-06-26",
+"skip": true,
+"want": "2028-06-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2029-02-07",
+"today": "2029-04-26",
+"skip": false,
+"want": "2029-05-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2028-02-29",
+"today": "2028-05-19",
+"skip": false,
+"want": "2028-06-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-01-19",
+"today": "2028-02-18",
+"skip": false,
+"want": "2028-03-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2026-12-31",
+"today": "2027-03-06",
+"skip": false,
+"want": "2027-03-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2026-12-31",
+"today": "2027-03-02",
+"skip": false,
+"want": "2027-03-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-11-04",
+"today": "2029-02-28",
+"skip": false,
+"want": "2029-03-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-02-04",
+"today": "2026-02-12",
+"skip": false,
+"want": "2026-02-22"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-02-24",
+"today": "2026-04-12",
+"skip": false,
+"want": "2026-04-22"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-04-16",
+"today": "2026-05-09",
+"skip": false,
+"want": "2026-05-19"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2026-12-31",
+"today": "2027-01-08",
+"skip": false,
+"want": "2027-03-31"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2026-11-07",
+"today": "2026-12-09",
+"skip": false,
+"want": "2027-11-07"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2026-05-08",
+"today": "2026-08-28",
+"skip": false,
+"want": "2028-05-08"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-09-06",
+"today": "2028-11-05",
+"skip": false,
+"want": "2028-11-14"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2027-12-03",
+"today": "2028-01-19",
+"skip": false,
+"want": "2028-12-03"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2027-07-26",
+"today": "2027-09-01",
+"skip": false,
+"want": "2027-09-05"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2027-03-01",
+"today": "2027-06-14",
+"skip": false,
+"want": "2027-07-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2027-07-15",
+"today": "2027-11-11",
+"skip": false,
+"want": "2027-11-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2026-10-27",
+"today": "2026-12-19",
+"skip": false,
+"want": "2026-12-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-06-24",
+"today": "2028-10-04",
+"skip": false,
+"want": "2028-10-05"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2029-02-25",
+"today": "2029-03-12",
+"skip": true,
+"want": "2029-04-01"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2026-04-14",
+"today": "2026-08-07",
+"skip": false,
+"want": "2026-08-17"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "",
+"today": "2026-03-27",
+"skip": false,
+"want": "2026-04-15"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2026-12-31",
+"today": "2027-01-20",
+"skip": false,
+"want": "2028-12-31"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-02-13",
+"today": "2027-04-07",
+"skip": false,
+"want": "2029-02-13"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-07-03",
+"today": "2026-08-11",
+"skip": false,
+"want": "2026-08-14"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-12-25",
+"today": "2027-01-19",
+"skip": false,
+"want": "2027-01-21"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2028-03-24",
+"today": "2028-04-20",
+"skip": false,
+"want": "2028-04-23"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2026-01-19",
+"today": "2026-01-26",
+"skip": false,
+"want": "2026-01-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2029-01-17",
+"today": "2029-01-31",
+"skip": false,
+"want": "2029-02-13"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2026-08-19",
+"today": "2026-11-24",
+"skip": false,
+"want": "2027-08-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"nextdue": "",
+"today": "2026-03-08",
+"skip": false,
+"want": "2026-03-29"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2027-01-31",
+"today": "2027-04-24",
+"skip": false,
+"want": "2027-05-04"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2028-03-31",
+"today": "2028-04-27",
+"skip": false,
+"want": "2028-05-25"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-01-31",
+"today": "2027-03-12",
+"skip": false,
+"want": "2029-01-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2027-09-11",
+"today": "2027-08-24",
+"skip": false,
+"want": "2027-09-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2026-05-08",
+"today": "2026-08-15",
+"skip": false,
+"want": "2026-08-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-09-29",
+"today": "2027-11-23",
+"skip": false,
+"want": "2027-12-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-10-01",
+"today": "2027-01-05",
+"skip": false,
+"want": "2027-01-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"nextdue": "2029-01-29",
+"today": "2029-05-26",
+"skip": false,
+"want": "2029-06-29"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2026-06-17",
+"today": "2026-10-10",
+"skip": false,
+"want": "2026-10-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-12-31",
+"today": "2027-04-19",
+"skip": false,
+"want": "2027-04-22"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2027-11-03",
+"today": "2028-02-04",
+"skip": true,
+"want": "2028-03-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2026-12-31",
+"today": "2027-04-04",
+"skip": false,
+"want": "2027-04-11"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"nextdue": "2028-04-30",
+"today": "2028-04-24",
+"skip": false,
+"want": "2029-04-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-03-21",
+"today": "2028-03-01",
+"skip": false,
+"want": "2028-03-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "",
+"today": "2026-03-30",
+"skip": false,
+"want": "2026-04-09"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-05-04",
+"today": "2026-05-01",
+"skip": false,
+"want": "2026-05-07"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "",
+"today": "2026-03-26",
+"skip": false,
+"want": "2028-03-26"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"nextdue": "2028-05-10",
+"today": "2028-07-26",
+"skip": false,
+"want": "2028-07-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-01-31",
+"today": "2027-02-10",
+"skip": false,
+"want": "2027-03-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2026-09-18",
+"today": "2026-10-25",
+"skip": false,
+"want": "2026-11-01"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2028-08-06",
+"today": "2028-12-03",
+"skip": false,
+"want": "2028-12-04"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-05-22",
+"today": "2027-06-10",
+"skip": false,
+"want": "2027-06-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "",
+"today": "2026-03-29",
+"skip": false,
+"want": "2026-03-30"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "2028-02-29",
+"today": "2028-06-02",
+"skip": false,
+"want": "2028-06-03"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2026-04-01",
+"today": "2026-05-10",
+"skip": false,
+"want": "2026-05-13"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-08-16",
+"today": "2027-10-16",
+"skip": false,
+"want": "2027-10-18"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-10-21",
+"today": "2027-02-11",
+"skip": false,
+"want": "2027-03-09"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2029-02-14",
+"today": "2029-03-10",
+"skip": false,
+"want": "2029-04-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2026-04-07",
+"today": "2026-06-23",
+"skip": false,
+"want": "2026-07-07"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2027-01-31",
+"today": "2027-02-27",
+"skip": false,
+"want": "2027-03-09"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-04-07",
+"today": "2027-04-23",
+"skip": false,
+"want": "2029-04-07"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2028-05-03",
+"today": "2028-05-17",
+"skip": false,
+"want": "2028-05-18"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2026-06-11",
+"today": "2026-08-24",
+"skip": true,
+"want": "2026-08-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "",
+"today": "2026-03-18",
+"skip": false,
+"want": "2026-03-22"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-01-21",
+"today": "2027-02-25",
+"skip": false,
+"want": "2027-02-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2026-02-01",
+"today": "2026-03-01",
+"skip": false,
+"want": "2026-03-10"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"nextdue": "2028-09-07",
+"today": "2028-10-09",
+"skip": false,
+"want": "2028-10-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2027-08-03",
+"today": "2027-11-27",
+"skip": false,
+"want": "2027-12-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"nextdue": "2028-11-16",
+"today": "2029-02-23",
+"skip": true,
+"want": "2029-03-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2027-10-18",
+"today": "2027-12-31",
+"skip": false,
+"want": "2029-10-18"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2027-03-30",
+"today": "2027-03-14",
+"skip": false,
+"want": "2027-04-02"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"nextdue": "2028-05-05",
+"today": "2028-06-04",
+"skip": false,
+"want": "2028-06-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-05-19",
+"today": "2027-07-24",
+"skip": false,
+"want": "2027-09-29"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"nextdue": "2028-10-01",
+"today": "2028-12-10",
+"skip": false,
+"want": "2030-10-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"nextdue": "2029-01-15",
+"today": "2029-01-10",
+"skip": false,
+"want": "2029-02-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2026-04-10",
+"today": "2026-07-04",
+"skip": true,
+"want": "2026-07-06"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "",
+"today": "2026-01-19",
+"skip": true,
+"want": "2026-02-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2026-05-04",
+"today": "2026-08-15",
+"skip": false,
+"want": "2026-09-12"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"nextdue": "",
+"today": "2026-03-27",
+"skip": true,
+"want": "2026-03-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"nextdue": "2029-01-02",
+"today": "2028-12-17",
+"skip": false,
+"want": "2029-01-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2028-02-29",
+"today": "2028-06-22",
+"skip": true,
+"want": "2028-06-29"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"nextdue": "2027-06-01",
+"today": "2027-07-19",
+"skip": false,
+"want": "2027-07-25"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2028-04-11",
+"today": "2028-05-23",
+"skip": false,
+"want": "2028-05-25"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"nextdue": "2026-06-15",
+"today": "2026-06-03",
+"skip": true,
+"want": "2026-07-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2028-02-29",
+"today": "2028-03-23",
+"skip": true,
+"want": "2028-03-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"nextdue": "2027-11-10",
+"today": "2027-11-14",
+"skip": false,
+"want": "2027-12-10"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"nextdue": "2029-03-06",
+"today": "2029-02-25",
+"skip": false,
+"want": "2029-03-09"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2029-02-28",
+"today": "2029-03-25",
+"skip": false,
+"want": "2029-03-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "",
+"today": "2026-02-03",
+"skip": false,
+"want": "2026-02-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2027-09-05",
+"today": "2027-10-16",
+"skip": false,
+"want": "2027-12-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"nextdue": "2029-01-12",
+"today": "2029-01-27",
+"skip": false,
+"want": "2029-01-31"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"nextdue": "2027-01-31",
+"today": "2027-03-11",
+"skip": false,
+"want": "2027-03-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"nextdue": "2028-03-23",
+"today": "2028-05-25",
+"skip": true,
+"want": "2028-06-13"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"nextdue": "2028-07-11",
+"today": "2028-09-20",
+"skip": false,
+"want": "2028-09-30"
+}
+],
+"describe": [
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"want": "Daily"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"want": "Every 3 days"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"want": "Weekly on Mon, Thu"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"want": "Every weekday"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"want": "Every 2 weeks on Mon, Fri"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"want": "Every 3 weeks"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"want": "Weekly on Sun"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"want": "Monthly on the 15th"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"want": "Monthly on the 31st"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"want": "Every 2 months on the 30th"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"want": "Monthly on the 2nd Tue"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"want": "Monthly on the last Fri"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"want": "Monthly on the 5th Wed"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"want": "Monthly"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"want": "Yearly"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"want": "Every 2 years"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"want": "Every 4 weeks, counted from when done"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"want": "Monthly on the 1st, counted from when done"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"want": "Every 10 days, counted from when done"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=TH,MO;FROM=DONE",
+"want": "Every 2 weeks on Mon, Thu, counted from when done"
+},
+{
+"rule": "bogus",
+"want": ""
+},
+{
+"rule": "",
+"want": ""
+}
+],
+"first": [
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"start": "2027-01-20",
+"want": "2027-01-20"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"start": "2027-03-19",
+"want": "2027-03-19"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"start": "2026-07-10",
+"want": "2026-07-10"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"start": "2027-11-28",
+"want": "2027-11-28"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=1",
+"start": "2027-08-23",
+"want": "2027-08-23"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"start": "2027-11-08",
+"want": "2027-11-08"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"start": "2027-01-25",
+"want": "2027-01-25"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"start": "2026-03-29",
+"want": "2026-03-29"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"start": "2028-03-01",
+"want": "2028-03-01"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=3",
+"start": "2027-09-26",
+"want": "2027-09-26"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"start": "2026-10-30",
+"want": "2026-11-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"start": "2026-09-10",
+"want": "2026-09-10"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"start": "2028-01-01",
+"want": "2028-01-03"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"start": "2026-03-17",
+"want": "2026-03-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH",
+"start": "2026-03-26",
+"want": "2026-03-26"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"start": "2026-10-02",
+"want": "2026-10-02"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"start": "2026-06-07",
+"want": "2026-06-08"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"start": "2027-01-25",
+"want": "2027-01-25"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"start": "2027-12-30",
+"want": "2027-12-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR",
+"start": "2027-10-12",
+"want": "2027-10-12"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"start": "2026-06-07",
+"want": "2026-06-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"start": "2028-01-28",
+"want": "2028-01-28"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"start": "2027-02-03",
+"want": "2027-02-05"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"start": "2026-11-21",
+"want": "2026-11-30"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,FR",
+"start": "2027-01-05",
+"want": "2027-01-08"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"start": "2026-04-20",
+"want": "2026-04-20"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"start": "2026-04-04",
+"want": "2026-04-04"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"start": "2026-01-06",
+"want": "2026-01-06"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"start": "2026-11-12",
+"want": "2026-11-12"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=3",
+"start": "2027-04-01",
+"want": "2027-04-01"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"start": "2027-01-04",
+"want": "2027-01-10"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"start": "2028-02-19",
+"want": "2028-02-20"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"start": "2026-10-04",
+"want": "2026-10-04"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"start": "2026-04-15",
+"want": "2026-04-19"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=1;BYDAY=SU",
+"start": "2026-05-16",
+"want": "2026-05-17"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"start": "2026-03-31",
+"want": "2026-04-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"start": "2026-07-11",
+"want": "2026-07-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"start": "2027-03-18",
+"want": "2027-04-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"start": "2027-04-05",
+"want": "2027-04-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+"start": "2027-07-25",
+"want": "2027-08-15"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"start": "2027-07-23",
+"want": "2027-07-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"start": "2027-06-09",
+"want": "2027-06-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"start": "2027-02-22",
+"want": "2027-02-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"start": "2026-04-16",
+"want": "2026-04-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=31",
+"start": "2026-01-27",
+"want": "2026-01-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"start": "2026-04-02",
+"want": "2026-04-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"start": "2026-12-29",
+"want": "2026-12-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"start": "2027-07-22",
+"want": "2027-07-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"start": "2026-04-06",
+"want": "2026-04-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=30",
+"start": "2027-09-04",
+"want": "2027-09-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"start": "2027-09-05",
+"want": "2027-09-14"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"start": "2026-11-29",
+"want": "2026-12-08"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"start": "2027-01-30",
+"want": "2027-02-09"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"start": "2026-01-13",
+"want": "2026-01-13"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=2TU",
+"start": "2026-10-26",
+"want": "2026-11-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"start": "2027-02-28",
+"want": "2027-03-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"start": "2027-02-02",
+"want": "2027-02-26"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"start": "2028-03-08",
+"want": "2028-03-31"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"start": "2026-03-28",
+"want": "2026-04-24"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR",
+"start": "2028-01-13",
+"want": "2028-01-28"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"start": "2027-07-27",
+"want": "2027-09-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"start": "2026-09-06",
+"want": "2026-09-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"start": "2027-08-09",
+"want": "2027-09-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"start": "2027-06-18",
+"want": "2027-06-30"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYDAY=5WE",
+"start": "2026-06-23",
+"want": "2026-07-29"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"start": "2027-12-03",
+"want": "2027-12-03"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"start": "2027-01-25",
+"want": "2027-01-25"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"start": "2026-06-23",
+"want": "2026-06-23"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"start": "2026-05-23",
+"want": "2026-05-23"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1",
+"start": "2026-10-03",
+"want": "2026-10-03"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"start": "2026-11-05",
+"want": "2026-11-05"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"start": "2026-10-02",
+"want": "2026-10-02"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"start": "2027-05-20",
+"want": "2027-05-20"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"start": "2026-05-30",
+"want": "2026-05-30"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=1",
+"start": "2026-03-06",
+"want": "2026-03-06"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"start": "2026-06-21",
+"want": "2026-06-21"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"start": "2027-03-22",
+"want": "2027-03-22"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"start": "2026-10-10",
+"want": "2026-10-10"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"start": "2027-03-08",
+"want": "2027-03-08"
+},
+{
+"rule": "FREQ=YEARLY;INTERVAL=2",
+"start": "2026-11-03",
+"want": "2026-11-03"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"start": "2027-05-11",
+"want": "2027-05-11"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"start": "2026-03-20",
+"want": "2026-03-20"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"start": "2027-01-05",
+"want": "2027-01-05"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"start": "2026-09-15",
+"want": "2026-09-15"
+},
+{
+"rule": "FREQ=WEEKLY;INTERVAL=4;FROM=DONE",
+"start": "2026-09-10",
+"want": "2026-09-10"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"start": "2028-01-09",
+"want": "2028-02-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"start": "2027-10-03",
+"want": "2027-11-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"start": "2027-05-23",
+"want": "2027-06-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"start": "2027-09-01",
+"want": "2027-09-01"
+},
+{
+"rule": "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;FROM=DONE",
+"start": "2027-09-24",
+"want": "2027-10-01"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"start": "2026-07-20",
+"want": "2026-07-20"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"start": "2027-04-14",
+"want": "2027-04-14"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"start": "2026-04-20",
+"want": "2026-04-20"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"start": "2026-05-19",
+"want": "2026-05-19"
+},
+{
+"rule": "FREQ=DAILY;INTERVAL=10;FROM=DONE",
+"start": "2026-11-08",
+"want": "2026-11-08"
+}
+],
+"presets": [
+{
+"date": "2026-01-07",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 7th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=7"
+],
+[
+"Monthly on the 1st Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1WE"
+],
+[
+"Yearly on Jan 7",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-02-10",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 10th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=10"
+],
+[
+"Monthly on the 2nd Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=2WE"
+],
+[
+"Yearly on Feb 10",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-12-07",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Mon",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+],
+[
+"Every 2 weeks on Mon",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
+],
+[
+"Monthly on the 7th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=7"
+],
+[
+"Monthly on the 1st Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1MO"
+],
+[
+"Yearly on Dec 7",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-05-11",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Thu",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=TH"
+],
+[
+"Every 2 weeks on Thu",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=TH"
+],
+[
+"Monthly on the 11th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=11"
+],
+[
+"Monthly on the 2nd Thu",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=2TH"
+],
+[
+"Yearly on May 11",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-09-28",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Tue",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=TU"
+],
+[
+"Every 2 weeks on Tue",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"
+],
+[
+"Monthly on the 28th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28"
+],
+[
+"Monthly on the 4th Tue",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4TU"
+],
+[
+"Monthly on the last Tue",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1TU"
+],
+[
+"Yearly on Sep 28",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-01-25",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Mon",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+],
+[
+"Every 2 weeks on Mon",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
+],
+[
+"Monthly on the 25th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=25"
+],
+[
+"Monthly on the 4th Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4MO"
+],
+[
+"Monthly on the last Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1MO"
+],
+[
+"Yearly on Jan 25",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-04-03",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Mon",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+],
+[
+"Every 2 weeks on Mon",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
+],
+[
+"Monthly on the 3rd",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=3"
+],
+[
+"Monthly on the 1st Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1MO"
+],
+[
+"Yearly on Apr 3",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-06-01",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Thu",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=TH"
+],
+[
+"Every 2 weeks on Thu",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=TH"
+],
+[
+"Monthly on the 1st",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1"
+],
+[
+"Monthly on the 1st Thu",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1TH"
+],
+[
+"Yearly on Jun 1",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-12-04",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Fri",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"
+],
+[
+"Every 2 weeks on Fri",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"
+],
+[
+"Monthly on the 4th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=4"
+],
+[
+"Monthly on the 1st Fri",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1FR"
+],
+[
+"Yearly on Dec 4",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-03-27",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Sat",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=SA"
+],
+[
+"Every 2 weeks on Sat",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=SA"
+],
+[
+"Monthly on the 27th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=27"
+],
+[
+"Monthly on the 4th Sat",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4SA"
+],
+[
+"Monthly on the last Sat",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1SA"
+],
+[
+"Yearly on Mar 27",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-12-09",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 9th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=9"
+],
+[
+"Monthly on the 2nd Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=2WE"
+],
+[
+"Yearly on Dec 9",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-03-17",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 17th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=17"
+],
+[
+"Monthly on the 3rd Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=3WE"
+],
+[
+"Yearly on Mar 17",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-04-15",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Sat",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=SA"
+],
+[
+"Every 2 weeks on Sat",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=SA"
+],
+[
+"Monthly on the 15th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15"
+],
+[
+"Monthly on the 3rd Sat",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=3SA"
+],
+[
+"Yearly on Apr 15",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-04-23",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Sun",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=SU"
+],
+[
+"Every 2 weeks on Sun",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=SU"
+],
+[
+"Monthly on the 23rd",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=23"
+],
+[
+"Monthly on the 4th Sun",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4SU"
+],
+[
+"Yearly on Apr 23",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-05-30",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Tue",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=TU"
+],
+[
+"Every 2 weeks on Tue",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=TU"
+],
+[
+"Monthly on the 30th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=30"
+],
+[
+"Monthly on the last Tue",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1TU"
+],
+[
+"Yearly on May 30",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-10-29",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Fri",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"
+],
+[
+"Every 2 weeks on Fri",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"
+],
+[
+"Monthly on the 29th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=29"
+],
+[
+"Monthly on the last Fri",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1FR"
+],
+[
+"Yearly on Oct 29",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-09-01",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 1st",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1"
+],
+[
+"Monthly on the 1st Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1WE"
+],
+[
+"Yearly on Sep 1",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-05-20",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 20th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=20"
+],
+[
+"Monthly on the 3rd Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=3WE"
+],
+[
+"Yearly on May 20",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-11-04",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 4th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=4"
+],
+[
+"Monthly on the 1st Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1WE"
+],
+[
+"Yearly on Nov 4",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-11-25",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 25th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=25"
+],
+[
+"Monthly on the 4th Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4WE"
+],
+[
+"Monthly on the last Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1WE"
+],
+[
+"Yearly on Nov 25",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-09-10",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Fri",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"
+],
+[
+"Every 2 weeks on Fri",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"
+],
+[
+"Monthly on the 10th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=10"
+],
+[
+"Monthly on the 2nd Fri",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=2FR"
+],
+[
+"Yearly on Sep 10",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-12-13",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Mon",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+],
+[
+"Every 2 weeks on Mon",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
+],
+[
+"Monthly on the 13th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=13"
+],
+[
+"Monthly on the 2nd Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=2MO"
+],
+[
+"Yearly on Dec 13",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-07-25",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Sat",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=SA"
+],
+[
+"Every 2 weeks on Sat",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=SA"
+],
+[
+"Monthly on the 25th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=25"
+],
+[
+"Monthly on the 4th Sat",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4SA"
+],
+[
+"Monthly on the last Sat",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1SA"
+],
+[
+"Yearly on Jul 25",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-05-06",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Thu",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=TH"
+],
+[
+"Every 2 weeks on Thu",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=TH"
+],
+[
+"Monthly on the 6th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=6"
+],
+[
+"Monthly on the 1st Thu",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1TH"
+],
+[
+"Yearly on May 6",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-11-18",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 18th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=18"
+],
+[
+"Monthly on the 3rd Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=3WE"
+],
+[
+"Yearly on Nov 18",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-07-01",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Wed",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
+],
+[
+"Every 2 weeks on Wed",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+],
+[
+"Monthly on the 1st",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1"
+],
+[
+"Monthly on the 1st Wed",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=1WE"
+],
+[
+"Yearly on Jul 1",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2027-02-12",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Fri",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"
+],
+[
+"Every 2 weeks on Fri",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"
+],
+[
+"Monthly on the 12th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=12"
+],
+[
+"Monthly on the 2nd Fri",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=2FR"
+],
+[
+"Yearly on Feb 12",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-11-23",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Mon",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+],
+[
+"Every 2 weeks on Mon",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
+],
+[
+"Monthly on the 23rd",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=23"
+],
+[
+"Monthly on the 4th Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4MO"
+],
+[
+"Yearly on Nov 23",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2026-10-26",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Mon",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+],
+[
+"Every 2 weeks on Mon",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO"
+],
+[
+"Monthly on the 26th",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=26"
+],
+[
+"Monthly on the 4th Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4MO"
+],
+[
+"Monthly on the last Mon",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=-1MO"
+],
+[
+"Yearly on Oct 26",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+},
+{
+"date": "2028-01-23",
+"want": [
+[
+"Daily",
+"FREQ=DAILY;INTERVAL=1"
+],
+[
+"Every weekday (Mon–Fri)",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR"
+],
+[
+"Weekly on Sun",
+"FREQ=WEEKLY;INTERVAL=1;BYDAY=SU"
+],
+[
+"Every 2 weeks on Sun",
+"FREQ=WEEKLY;INTERVAL=2;BYDAY=SU"
+],
+[
+"Monthly on the 23rd",
+"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=23"
+],
+[
+"Monthly on the 4th Sun",
+"FREQ=MONTHLY;INTERVAL=1;BYDAY=4SU"
+],
+[
+"Yearly on Jan 23",
+"FREQ=YEARLY;INTERVAL=1"
+]
+]
+}
+]
+}
