@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QVBoxLayout, QWidget)
 
 import cloud
+import version
 from version import APP_VERSION
 from db import ACTIVE, DONE, Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
@@ -1275,6 +1276,14 @@ class MainWindow(QMainWindow):
         self.apply_settings()
         self.update_sync_status()
         self.statusBar().showMessage("Reloaded the task list from the file", 5000)
+        self.check_version()
+
+    def check_version(self):
+        """Warn (once per run) if another device has opened the task list with newer features."""
+        warning = version.check_database(self.db)
+        if warning and warning != getattr(self, "_version_warned", None):
+            self._version_warned = warning
+            QMessageBox.warning(self, "Newer version elsewhere", warning)
 
     # ================================================================ database file
     def update_db_status(self, previous: str = ""):
@@ -1324,6 +1333,7 @@ class MainWindow(QMainWindow):
         self.update_db_status(previous)
         self.update_sync_status()
         self.statusBar().showMessage(f"Now using {path}", 6000)
+        self.check_version()
         return True
 
     def closeEvent(self, e):
@@ -1408,6 +1418,7 @@ def main():
     win._remember_session()
     win.update_sync_status()
     win.show()
+    QTimer.singleShot(0, win.check_version)
     app.commitDataRequest.connect(win.on_session_end)      # Windows shutdown, restart or sign-out
     app.aboutToQuit.connect(win.save_and_mark_closed)
     rc = app.exec()

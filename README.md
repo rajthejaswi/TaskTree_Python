@@ -135,11 +135,20 @@ The location is saved in `~/.tasklist_config.json`. `python main.py --db PATH` s
 
 ## Version number
 
-The banner and window title show the version after the name, e.g. **My Task List - version 8**.
-The number is the count of commits on GitHub's `main` branch, read from git when the app starts. So it
-goes up by itself with every change pushed to GitHub, and every computer that has run `checkout.bat`
-shows the same number. It doesn't depend on the name in Settings. If the folder isn't a git checkout
-(for example, unzipped from a download), it shows "version unknown".
+The banner and window title show the version after the name, e.g. **My Task List - version 22.01**.
+The desktop and phone apps share one numbering, so you can tell at a glance whether they have the same features:
+
+- **The whole number** (22) is the shared feature level. It goes up when a feature ships in both apps.
+  Same whole number on the desktop and the phone = same features.
+- **The decimal** (.01, .02, ...) counts changes made to only one app since then, e.g. a desktop-only fix.
+  The next shared feature resets it.
+
+The number is kept in the `VERSION` file and changes together with the code. `checkout.bat` brings
+it up to date like everything else.
+
+**Newer version elsewhere.** Each app records in the shared task list the highest feature level it was
+opened with. If this computer's copy is older than one the phone or another computer has used, a warning
+appears when the list is opened or reloaded: run `checkout.bat` (and restart) to catch up.
 
 ## Sync status and the new-task marker
 
