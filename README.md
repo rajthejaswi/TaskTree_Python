@@ -150,6 +150,17 @@ it up to date like everything else.
 opened with. If this computer's copy is older than one the phone or another computer has used, a warning
 appears when the list is opened or reloaded: run `checkout.bat` (and restart) to catch up.
 
+## Dates from subtasks
+
+A task with subtasks but no NextDue or Deadline of its own shows one worked out from its subtasks:
+
+- **NextDue:** the earliest NextDue among its not-done subtasks (at any depth).
+- **Deadline:** the latest Deadline among its not-done subtasks.
+- These show in grey *italics* (hover for an explanation) and are never saved. Sorting and the overdue
+  colours use them. Type a date on the parent and that date is used instead.
+- Choose **Earliest**, **Latest** or **None** for each in Settings → General. The phone app has the same
+  settings, set separately.
+
 ## Sync status and the new-task marker
 
 **Sync status** (right of the banner, updated every 15 seconds; click for details):

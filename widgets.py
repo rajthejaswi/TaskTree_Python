@@ -68,6 +68,46 @@ def normalize_time(text: str) -> str | None:
     return f"{h:02d}:{mi:02d}"
 
 
+ROLLUP_MODES = ("earliest", "latest", "none")
+ROLLUP_DEFAULTS = {"followup": "earliest", "complete_by": "latest"}
+
+
+def rolled_up_dates(tasks: dict, children: dict, modes: dict) -> dict:
+    """Dates a parent task shows when its own NextDue / Deadline is blank.
+
+    For each of "followup" and "complete_by" whose mode (in `modes`) is "earliest" or "latest",
+    a task with no date of its own takes the earliest / latest date (and its time) among its
+    not-done subtasks, at any depth (a subtask without its own date counts with its rolled-up one).
+    Returns {task_id: {key: (date, time)}} for tasks that get a rolled-up date. Nothing is stored.
+    """
+    out: dict = {}
+    for key, tkey in TIME_KEYS.items():
+        mode = modes.get(key, "none")
+        if mode not in ("earliest", "latest"):
+            continue
+        pick = min if mode == "earliest" else max
+        memo: dict = {}
+
+        def eff(tid):
+            """(date, time) this task shows for `key`: its own, else from its subtasks."""
+            if tid in memo:
+                return memo[tid]
+            memo[tid] = None                       # guards against a damaged (looping) tree
+            t = tasks[tid]
+            if t.get(key):
+                memo[tid] = (t[key], t.get(tkey) or "")
+                return memo[tid]
+            cands = [eff(c) for c in children.get(tid, []) if not tasks[c]["done"]]
+            cands = [c for c in cands if c]
+            if cands:
+                memo[tid] = pick(cands, key=lambda dt: f"{dt[0]} {dt[1]}")
+                out.setdefault(tid, {})[key] = memo[tid]
+            return memo[tid]
+        for tid in tasks:
+            eff(tid)
+    return out
+
+
 def deadline_overdue(t: dict, today: str, now_hm: str) -> bool:
     """Past its Deadline: an earlier date, or today with a time that has passed."""
     d = t.get("complete_by") or ""

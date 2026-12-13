@@ -25,7 +25,7 @@ import version
 from version import APP_VERSION
 from db import ACTIVE, DONE, Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
-from widgets import (TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
+from widgets import (ROLLUP_DEFAULTS, rolled_up_dates, TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
                      ICON_LINKS, ICON_NOTES, ID_ROLE, INFO_COL, RAW_ROLE,
                      TASK_COL, TaskDelegate, TaskTabBar, TaskTree, format_value)
 
@@ -497,6 +497,17 @@ class MainWindow(QMainWindow):
     def current_tree(self) -> TaskTree:
         return self.tabs.currentWidget() or self.active_tree
 
+    def _eff(self, t: dict) -> dict:
+        """The task as shown: a blank NextDue / Deadline filled in from its subtasks (see Settings)."""
+        r = getattr(self, "_rolled", {}).get(t["id"])
+        if not r:
+            return t
+        t = dict(t)
+        for key, (d, tm) in r.items():
+            t[key], t[TIME_KEYS[key]] = d, tm
+        t["_rolled"] = set(r)
+        return t
+
     def _sort_key_fn(self):
         col = self.settings.get("sort_col", -1)
         if col is None or col < 0:
@@ -524,9 +535,10 @@ class MainWindow(QMainWindow):
             if done_roots:   # most recently completed first
                 return sorted(ids, key=lambda i: tasks[i]["completed_at"] or "", reverse=True)
             return ids
-        have = [i for i in ids if keyf(tasks[i]) is not None]
-        empty = [i for i in ids if keyf(tasks[i]) is None]
-        have.sort(key=lambda i: keyf(tasks[i]), reverse=bool(self.settings.get("sort_desc")))
+        eff = self._eff
+        have = [i for i in ids if keyf(eff(tasks[i])) is not None]
+        empty = [i for i in ids if keyf(eff(tasks[i])) is None]
+        have.sort(key=lambda i: keyf(eff(tasks[i])), reverse=bool(self.settings.get("sort_desc")))
         return have + empty
 
     def refresh(self, select_ids=None, tree_for_select=None):
@@ -547,6 +559,8 @@ class MainWindow(QMainWindow):
                 walk(c)
         walk(None)
         self._tree_order = order
+        self._rolled = rolled_up_dates(self._tasks, children, {
+            k: self.settings.get(f"rollup_{k}", ROLLUP_DEFAULTS[k]) for k in ROLLUP_DEFAULTS})
         needle = self.filter.text().strip().casefold()
         counts = dict.fromkeys(self.views, 0)
         for t in rows:
@@ -662,6 +676,8 @@ class MainWindow(QMainWindow):
         s, c = self.settings, self.settings["colors"]
         done = bool(t["done"])
         fmt = s["date_format"]
+        te = self._eff(t)                       # with dates rolled up from subtasks
+        rolled = te.get("_rolled", set())
         item.setData(0, ID_ROLE, t["id"])
         for col, (key, _, _) in enumerate(COLUMNS):
             if key == "info":
@@ -680,11 +696,21 @@ class MainWindow(QMainWindow):
                 item.setToolTip(col, "\n".join(tips + ["Double-click to open details"]))
                 continue
             raw = t.get(key)
-            item.setData(col, RAW_ROLE, raw)
-            text = format_value(key, raw, fmt)
-            if key in TIME_KEYS and raw and t.get(TIME_KEYS[key]):
-                text += " " + t[TIME_KEYS[key]]
+            item.setData(col, RAW_ROLE, raw)          # the task's own value: what editing starts from
+            shown = te.get(key)
+            text = format_value(key, shown, fmt)
+            if key in TIME_KEYS and shown and te.get(TIME_KEYS[key]):
+                text += " " + te[TIME_KEYS[key]]
             item.setText(col, text)
+            if key in rolled:
+                f = item.font(col)
+                f.setItalic(True)
+                item.setFont(col, f)
+                item.setForeground(col, QBrush(QColor(c["done_fg"])))
+                which = "Earliest" if self.settings.get(f"rollup_{key}") == "earliest" else "Latest"
+                label = "NextDue" if key == "followup" else "Deadline"
+                item.setToolTip(col, f"{which} {label} of its subtasks (this task has none of its own; "
+                                     f"change it in Settings)")
         item.setTextAlignment(COL_INDEX["priority"],
                               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         item.setToolTip(TASK_COL, t["task"])
@@ -714,10 +740,10 @@ class MainWindow(QMainWindow):
         else:
             today = QDate.currentDate().toString("yyyy-MM-dd")
             now_hm = QTime.currentTime().toString("HH:mm")
-            if deadline_overdue(t, today, now_hm):
+            if deadline_overdue(te, today, now_hm):
                 item.setForeground(COL_INDEX["complete_by"], QBrush(QColor(c["overdue_fg"])))
                 item.setForeground(TASK_COL, QBrush(QColor(c["overdue_fg"])))
-            if nextdue_reached(t, today, now_hm):
+            if nextdue_reached(te, today, now_hm):
                 item.setForeground(COL_INDEX["followup"], QBrush(QColor(c["followup_fg"])))
 
     # ================================================================ events

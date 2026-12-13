@@ -37,6 +37,8 @@ DEFAULT_SETTINGS = {
     "strike_done": True,
     "date_format": "yyyy-MM-dd",
     "default_category": "Task",
+    "rollup_followup": "earliest",    # blank NextDue on a parent shows its subtasks' earliest
+    "rollup_complete_by": "latest",   # blank Deadline on a parent shows its subtasks' latest
     "colors": {
         "banner_bg": "#2b4c7e",
         "banner_fg": "#ffffff",
@@ -1034,7 +1036,7 @@ class SettingsDialog(QDialog):
         self.app_name = QLineEdit(s["app_name"])
         fl.addRow("Application name (top banner):", self.app_name)
         fl.addRow("", QLabel(f"The banner always adds \u201c- version {APP_VERSION}\u201d after the name "
-                                  "(the number of changes on GitHub\u2019s main branch, counted automatically)."))
+                                  "(shared with the phone app: the same whole number means the same features)."))
         self.banner_size = QSpinBox()
         self.banner_size.setRange(8, 40)
         self.banner_size.setValue(s["banner_font_size"])
@@ -1058,6 +1060,16 @@ class SettingsDialog(QDialog):
         self.def_cat.addItems(self.db.get_lookup("category"))
         self.def_cat.setCurrentText(s["default_category"])
         fl.addRow("Default category for new tasks:", self.def_cat)
+        self.rollup = {}
+        for key, label in (("followup", "NextDue"), ("complete_by", "Deadline")):
+            cb = QComboBox()
+            cb.addItem(f"Earliest {label} of its subtasks", "earliest")
+            cb.addItem(f"Latest {label} of its subtasks", "latest")
+            cb.addItem("None (leave it blank)", "none")
+            cb.setCurrentIndex(max(0, cb.findData(s.get(f"rollup_{key}", "none"))))
+            self.rollup[key] = cb
+            fl.addRow(f"Parent with no {label} shows:", cb)
+        fl.addRow("", QLabel("Shown in grey italics and never saved: a date you enter on the parent always wins."))
         tabs.addTab(gen, "General")
 
         # ---------- Appearance
@@ -1272,6 +1284,8 @@ class SettingsDialog(QDialog):
         s["notes_font_size"] = self.notes_size.value()
         s["date_format"] = self.date_fmt.currentText().strip() or "yyyy-MM-dd"
         s["default_category"] = self.def_cat.currentText().strip() or "Task"
+        for key, cb in self.rollup.items():
+            s[f"rollup_{key}"] = cb.currentData()
         s["font_family"] = self.font_family.currentFont().family()
         s["font_size"] = self.font_size.value()
         s["row_padding"] = self.row_pad.value()
