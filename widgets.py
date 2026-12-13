@@ -123,6 +123,8 @@ class NullableDateEdit(QDateEdit):
         self.dateChanged.connect(self._on_changed)
         self.calendarWidget().clicked.connect(self._mark_touched)
         self.calendarWidget().activated.connect(self._mark_touched)
+        self._cal = self.calendarWidget()
+        self._cal.installEventFilter(self)
         self.set_iso("")
 
     def _on_changed(self, _d):
@@ -171,8 +173,19 @@ class NullableDateEdit(QDateEdit):
 
     def focusOutEvent(self, e):
         super().focusOutEvent(e)
+        # Opening the calendar popup moves focus to it: keep today showing there rather than
+        # blanking the field (which made the calendar open at January 1900).
+        if e.reason() == Qt.FocusReason.PopupFocusReason or self.calendarWidget().isVisible():
+            return
         if not self.iso():
             self._set_internal(NULL_DATE)
+
+    def eventFilter(self, obj, e):
+        # Whenever the calendar pops up on an empty field, show this month with today selected.
+        if obj is self._cal and e.type() == QEvent.Type.Show and self.date() == NULL_DATE:
+            self._set_internal(QDate.currentDate())
+            self._cal.setSelectedDate(QDate.currentDate())
+        return super().eventFilter(obj, e)
 
     def keyPressEvent(self, e):
         if e.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and \
