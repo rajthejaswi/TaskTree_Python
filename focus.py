@@ -1,8 +1,8 @@
-"""Focus tab: tasks from Active and your own tabs that match several filters at once.
+"""Filters for the Active tab (formerly the Focus tab): show the tasks that match several filters at once.
 
 Filters are kept in order (settings["focus_filters"], a list of {"key", "values"}): the column header shows
 each filter's number (Realm ①, NextDue ②, ...). Inside one filter any chosen value matches; a task must
-match every filter. Done tasks are never shown. Dates are matched on the task's own NextDue / Deadline.
+match every filter; their parents stay visible, greyed, for context. Done tasks are never shown. Dates are matched on the task's own NextDue / Deadline.
 """
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
                                QPushButton, QToolButton, QVBoxLayout, QWidget)
 
-FOCUS = "focus"
 # Columns that can be filtered, in the order of the request; title as in the header.
 FILTER_KEYS = ("context", "category", "verb", "followup", "complete_by", "assigned_to")
 DATE_KEYS = ("followup", "complete_by")
@@ -82,7 +81,7 @@ def matches(t: dict, filters: list, today: date, skip: int | None = None) -> boo
 
 
 def candidates(tasks: dict, view_of) -> list:
-    """Tasks Focus can show: not done, and not in the Done tab."""
+    """Tasks the filters can show: not done, and not in the Done tab."""
     return [t for t in tasks.values() if not t["done"] and view_of(t) != "done"]
 
 
@@ -139,7 +138,7 @@ class FocusFilterDialog(QDialog):
 
     def __init__(self, parent, title: str, opts: list, chosen: list, order_no: int | None):
         super().__init__(parent)
-        self.setWindowTitle(f"Focus filter: {title}")
+        self.setWindowTitle(f"Filter: {title}")
         self.sort_request = None                 # "asc" / "desc" if a sort button was pressed
         lay = QVBoxLayout(self)
         head = (f"Filter {number(order_no)} on {title}" if order_no else f"Filter on {title}")
@@ -189,7 +188,7 @@ class FocusFilterDialog(QDialog):
 
 
 class FocusBar(QWidget):
-    """The filters in order, above the Focus list: click one to change it, ✕ to remove it."""
+    """The filters in order, above the tabs: click one to change it, ✕ to remove it."""
     editRequested = Signal(str)
     removeRequested = Signal(str)
     clearRequested = Signal()
@@ -231,17 +230,3 @@ class FocusBar(QWidget):
         c.setAutoDefault(False)
         c.clicked.connect(self.clearRequested.emit)
         self.lay.addWidget(c)
-
-
-class FocusPage(QWidget):
-    """The Focus tab's page: the filter bar and the list. `tree` is the TaskTree in it."""
-
-    def __init__(self, tree, parent=None):
-        super().__init__(parent)
-        self.tree = tree
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(2)
-        self.bar = FocusBar(self)
-        lay.addWidget(self.bar)
-        lay.addWidget(tree, 1)

@@ -38,7 +38,7 @@ DEFAULT_SETTINGS = {
     "alt_rows": True,
     "row_lines": False,
     "strike_done": True,
-    "focus_filters": [],              # Focus tab: [{"key": column, "values": [...]}] in the order added
+    "focus_filters": [],              # Active-tab filters: [{"key": column, "values": [...]}] in the order added
     "date_format": "yyyy-MM-dd",
     "default_category": "Task",
     "rollup_followup": "earliest",    # blank NextDue on a parent shows its subtasks' earliest

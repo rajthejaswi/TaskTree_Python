@@ -20,6 +20,7 @@ Python 3.9+ on Windows, macOS or Linux.
 | `widgets.py` | Task tree, inline cell editors, nullable date/priority fields |
 | `dialogs.py` | Task detail screen and Settings screen |
 | `db.py` | SQLite schema and all database operations |
+| `focus.py` | Column filters for the Active tab (filter window and the filter bar) |
 | `cloud.py` | OneDrive location, open/close markers shared with the phone app |
 | `icons/` | Feather app icon (PNG sizes, `app_icon.ico` for Windows, SVG source) |
 
@@ -155,45 +156,28 @@ appears when the list is opened or reloaded: run `checkout.bat` (and restart) to
 - A darker line at the right edge of each column name marks where to drag to resize the column.
 - At the right end of each column name is a small area, set off by a thin line, that shows ▲ (sorted
   ascending), ▼ (descending) or nothing. Click it to sort by that column: ascending, then descending, then
-  back to your own order. In Active and Focus, clicking the **name** of Realm, Category, Verb, NextDue,
+  back to your own order. In Active, clicking the **name** of Realm, Category, Verb, NextDue,
   Deadline or Assigned opens its filter instead; for the other columns, and in Done and your own tabs,
   clicking anywhere on the header sorts.
 
 ## Filters in the Active tab
 
-The Focus filters also work in **Active**, and there they keep your tree: a matching subtask still shows
+In **Active** you can filter by several columns at once, and the list keeps your tree: a matching subtask still shows
 under its parent tasks, indented as usual. Parents that don't match themselves are shown greyed, for
 context, and are expanded so the matches are visible. Subtasks that don't match are hidden.
 
 - Click a column name (Realm, Category, Verb, NextDue, Deadline, Assigned) to add or change a filter; the
   header shows its number in the order added (①, ②, …).
-- The filter bar above the tabs (shown for Active and Focus) lists the filters; click one to change it, ✕ to
+- The filter bar above the tabs (shown for Active) lists the filters; click one to change it, ✕ to
   remove it, or **Clear all**. It says how many of Active's open tasks match and how many parents are
   greyed for context.
-- Active and Focus share the same filters. Your own tabs and Done are never filtered.
-- The text Filter box works together with these filters: a task must match both.
-
-## Focus tab
-
-**Focus** (the last tab) shows the open tasks from Active and your own tabs that match the filters you set,
-as a flat list, so you can work on, say, "Work tasks due today or overdue" without the rest of the tree.
-
-- **Add a filter:** click a column name: **Realm, Category, Verb, NextDue, Deadline** or **Assigned**. Tick
-  the values to show (several are fine) and click OK. The counts next to each value are for the other filters.
-  NextDue and Deadline offer: Before today (overdue), Today, Tomorrow, This week, Next 7 days, Next 30 days,
-  Later than 30 days, No date.
-- **Several filters:** a task must match all of them. The header shows each filter's number in the order you
-  added them (Realm ①, NextDue ②, …), and the bar above the list repeats them: click one to change it, ✕ to
-  remove it (the rest renumber), or **Clear all**. It also says how many of the open tasks are shown.
-- **Sorting:** click the arrow area at the right end of a column name (see Column headers); a filter's window
+- Inside one filter any ticked value matches; a task must match every filter. The counts next to each value
+  are for the other filters. NextDue and Deadline offer: Before today (overdue), Today, Tomorrow, This week,
+  Next 7 days, Next 30 days, Later than 30 days, No date, matched on each task's own dates. A filter's window
   also has Sort A→Z / Z→A.
-- Done tasks never show in Focus. Dates are matched on each task's own NextDue / Deadline (not dates rolled
-  up from subtasks). Hover over a task to see where it lives (tab › parent tasks).
-- Everything else works as in other tabs: tick to complete (repeating tasks move on), right-click to set fields
-  or move to a tab, double-click for details. Tasks can't be rearranged or dropped onto Focus, and new tasks
-  typed while Focus is showing go to the end of Active.
-- Your filters are saved and come back next time. "Focus" can't be used as a custom tab name.
-- Desktop only for now (the phone app doesn't have Focus yet).
+- Your filters are saved and come back next time. Your own tabs and Done are never filtered.
+- Desktop only for now (the phone app doesn't have filters yet).
+- The text Filter box works together with these filters: a task must match both.
 
 ## Repeating tasks
 
