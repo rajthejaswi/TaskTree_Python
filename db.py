@@ -83,7 +83,7 @@ _UPDATABLE = set(TASK_FIELDS) | {"notes_html", "notes_plain", "expanded", "tab",
 
 # Views (tabs) of the task list: the two system tabs, then custom tabs by name.
 ACTIVE, DONE = "active", "done"
-SYSTEM_TAB_NAMES = ("Active", "Done")
+SYSTEM_TAB_NAMES = ("Active", "Done", "Focus")
 
 # lookup kind -> task column it feeds
 LOOKUP_COLUMNS = {"context": "context", "category": "category", "verb": "verb", "status": "status"}

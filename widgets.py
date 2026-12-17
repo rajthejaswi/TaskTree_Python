@@ -518,11 +518,13 @@ class TaskTabBar(QTabBar):
         super().__init__(parent)
         self.setAcceptDrops(True)
         self._hover = -1
+        self.accepts = None          # optional: index -> bool, whether tasks may be dropped on that tab
 
     def _target(self, e):
         i = self.tabAt(e.position().toPoint())
         src = e.source()
-        ok = isinstance(src, TaskTree) and i >= 0 and i != self.currentIndex()
+        ok = isinstance(src, TaskTree) and i >= 0 and i != self.currentIndex() and \
+            (self.accepts is None or self.accepts(i))
         return i if ok else -1
 
     def _set_hover(self, i):

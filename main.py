@@ -22,8 +22,10 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QVBoxLayout, QWidget)
 
 import cloud
+import focus as fz
 import recur
 import version
+from focus import FOCUS, FocusFilterDialog, FocusPage
 from repeat_ui import RepeatDialog, first_date_for, strip_from
 from version import APP_VERSION
 from db import ACTIVE, DONE, Database
@@ -243,6 +245,15 @@ class MainWindow(QMainWindow):
         self.done_tree = self._make_tree(DONE)
         self.tabs.addTab(self.active_tree, "Active")
         self.tabs.addTab(self.done_tree, "Done")
+        # Focus (always last): open tasks from every tab that match the chosen filters.
+        self.focus_tree = self._make_tree(FOCUS)
+        self.focus_tree.setRootIsDecorated(False)          # a flat list
+        self.focus_page = FocusPage(self.focus_tree, self)
+        self.focus_page.bar.editRequested.connect(self.edit_focus_filter)
+        self.focus_page.bar.removeRequested.connect(lambda k: self.set_focus_filter(k, []))
+        self.focus_page.bar.clearRequested.connect(self.clear_focus_filters)
+        self.tabs.addTab(self.focus_page, "Focus")
+        self.tab_bar.accepts = lambda i: i < len(self.views)     # tasks can't be dropped on Focus
         bl.addWidget(self.tabs, 1)
         self.tabs.currentChanged.connect(lambda *_: self.update_add_marker())
         self._sync_timer = QTimer(self, interval=15000)
@@ -325,7 +336,7 @@ class MainWindow(QMainWindow):
 
     # ================================================================ tabs
     def _make_tree(self, view: str) -> TaskTree:
-        tree = TaskTree(view == DONE, self)
+        tree = TaskTree(view in (DONE, FOCUS), self)      # Done and Focus can't be rearranged
         tree.view = view
         self.trees[view] = tree
         tree.setItemDelegate(self.delegate)
@@ -351,7 +362,7 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def view_label(view: str) -> str:
-        return {ACTIVE: "Active", DONE: "Done"}.get(view, view)
+        return {ACTIVE: "Active", DONE: "Done", FOCUS: "Focus"}.get(view, view)
 
     def current_view(self) -> str:
         return self.current_tree().view
@@ -364,11 +375,11 @@ class MainWindow(QMainWindow):
         keep = self.current_view()
         old_widths = [self.active_tree.header().sectionSize(i) for i in range(len(COLUMNS))]
         self.tabs.blockSignals(True)
-        while self.tabs.count() > 2:
+        while self.tabs.count() > 2 and self.tabs.widget(2) is not self.focus_page:
             w = self.tabs.widget(2)
             self.tabs.removeTab(2)
             w.deleteLater()
-        for v in [v for v in self.trees if v not in (ACTIVE, DONE)]:
+        for v in [v for v in self.trees if v not in (ACTIVE, DONE, FOCUS)]:
             del self.trees[v]
             self._items_by_mode.pop(v, None)
         for name in names:
@@ -378,9 +389,10 @@ class MainWindow(QMainWindow):
             for i, w in enumerate(old_widths):
                 tree.header().resizeSection(i, w)
             self._syncing_widths = False
-            self.tabs.addTab(tree, name)
+            self.tabs.insertTab(self.tabs.indexOf(self.focus_page), tree, name)
         self.views = [ACTIVE, DONE] + names
-        self.tabs.setCurrentIndex(self.views.index(keep) if keep in self.views else 0)
+        self.tabs.setCurrentIndex(self.views.index(keep) if keep in self.views else
+                                  self.tabs.indexOf(self.focus_page) if keep == FOCUS else 0)
         self.tabs.blockSignals(False)
 
     def ask_tab_name(self, title: str, old: str | None = None) -> str | None:
@@ -426,7 +438,7 @@ class MainWindow(QMainWindow):
         i = self.tab_bar.tabAt(pos)
         menu = QMenu(self)
         menu.addAction("New tab…").triggered.connect(self.new_tab)
-        if i >= 2:
+        if 2 <= i < len(self.views):
             name = self.views[i]
             customs = self.views[2:]
             k = customs.index(name)
@@ -498,7 +510,8 @@ class MainWindow(QMainWindow):
 
     # ================================================================ loading
     def current_tree(self) -> TaskTree:
-        return self.tabs.currentWidget() or self.active_tree
+        w = self.tabs.currentWidget()
+        return getattr(w, "tree", w) or self.active_tree       # the Focus page holds its list
 
     def _eff(self, t: dict) -> dict:
         """The task as shown: a blank NextDue / Deadline filled in from its subtasks (see Settings)."""
@@ -576,6 +589,7 @@ class MainWindow(QMainWindow):
                                  (tree_for_select is None or tree_for_select is tree)) else None
             self._populate(tree, view, needle, sel)
             self.tabs.setTabText(i, f"{self.view_label(view)} ({counts[view]})")
+        self._populate_focus(needle, select_ids if tree_for_select in (None, self.focus_tree) else None)
         hdr_col = self.settings.get("sort_col", -1)
         for tree in self.trees.values():
             h = tree.header()
@@ -589,6 +603,95 @@ class MainWindow(QMainWindow):
         self.update_add_marker()
         if self.session_token is not None:
             self.update_sync_status()
+
+    # ================================================================ Focus tab
+    def _text_match(self, t: dict, needle: str) -> bool:
+        hay = " ".join(str(t.get(k) or "") for k, _, _ in COLUMNS if k != "info")
+        hay += " " + " ".join(t.get(k) or "" for k in TIME_KEYS.values())
+        return needle in (hay + " " + (t["notes_plain"] or "")).casefold()
+
+    def _focus_filters(self) -> list:
+        return [f for f in (self.settings.get("focus_filters") or [])
+                if isinstance(f, dict) and f.get("key") in fz.FILTER_KEYS and f.get("values")]
+
+    def _populate_focus(self, needle: str, select_ids):
+        tree, tasks = self.focus_tree, self._tasks
+        filters = self._focus_filters()
+        today = date.today()
+        pool = fz.candidates(tasks, self.view_of)
+        shown = [t["id"] for t in pool if fz.matches(t, filters, today)
+                 and (not needle or self._text_match(t, needle))]
+        order = self._tree_order
+        shown.sort(key=lambda i: order.get(i, 10 ** 9))      # your own order, unless a column is sorted
+        if select_ids is None:
+            select_ids = [it.data(0, ID_ROLE) for it in tree.selectedItems()]
+            cur = tree.currentItem()
+            current_id = cur.data(0, ID_ROLE) if cur else None
+        else:
+            current_id = select_ids[0] if select_ids else None
+        scroll = tree.verticalScrollBar().value()
+        self._loading = True
+        tree.setUpdatesEnabled(False)
+        tree.clear()
+        id_to_item = {}
+        for tid in self._ordered(shown):
+            t = tasks[tid]
+            item = QTreeWidgetItem(tree)
+            self._fill_item(item, t, FOCUS)
+            item.setData(CATEGORY_COL, DEPTH_ROLE, 0)
+            path, p = [], t["parent_id"]
+            while p in tasks and len(path) < 20:
+                path.append(tasks[p]["task"])
+                p = tasks[p]["parent_id"]
+            where = " › ".join([self.view_label(self.view_of(t))] + path[::-1])
+            item.setToolTip(TASK_COL, f"{t['task']}\nIn: {where}")
+            id_to_item[tid] = item
+        for tid in select_ids or []:
+            if tid in id_to_item:
+                id_to_item[tid].setSelected(True)
+        if current_id in id_to_item:
+            tree.setCurrentItem(id_to_item[current_id], TASK_COL, QItemSelectionModel.SelectionFlag.NoUpdate)
+        tree.setUpdatesEnabled(True)
+        tree.verticalScrollBar().setValue(scroll)
+        self._items_by_mode[FOCUS] = id_to_item
+        self._loading = False
+        # Header: filtered columns show their number, in the order the filters were added.
+        pos = {f["key"]: n for n, f in enumerate(filters, 1)}
+        for col, (key, title, _) in enumerate(COLUMNS):
+            tree.headerItem().setText(col, f"{title} {fz.number(pos[key])}" if key in pos else title)
+            tip = ("Click to filter (or sort) by this column" if key in fz.FILTER_KEYS
+                   else "Click to sort by this column")
+            tree.headerItem().setToolTip(col, tip)
+        titles = {k: h for k, h, _ in COLUMNS}
+        self.focus_page.bar.show_filters(filters, titles, len(shown), len(pool))
+        self.tabs.setTabText(self.tabs.indexOf(self.focus_page), f"Focus ({len(shown)})")
+
+    def edit_focus_filter(self, key: str):
+        filters = self._focus_filters()
+        today = date.today()
+        pool = fz.candidates(self._tasks, self.view_of)
+        opts = fz.choices(key, pool, filters, today)
+        n = next((i for i, f in enumerate(filters, 1) if f["key"] == key), None)
+        chosen = next((f["values"] for f in filters if f["key"] == key), [])
+        title = {k: h for k, h, _ in COLUMNS}[key]
+        dlg = FocusFilterDialog(self, title, opts, chosen, n)
+        if dlg.exec():
+            self.set_focus_filter(key, dlg.values())
+        elif dlg.sort_request:
+            self.settings["sort_col"] = COL_INDEX[key]
+            self.settings["sort_desc"] = dlg.sort_request == "desc"
+            self.save_settings()
+            self.refresh()
+
+    def set_focus_filter(self, key: str, values: list):
+        self.settings["focus_filters"] = fz.set_filter(self._focus_filters(), key, values)
+        self.save_settings()
+        self.refresh()
+
+    def clear_focus_filters(self):
+        self.settings["focus_filters"] = []
+        self.save_settings()
+        self.refresh()
 
     @staticmethod
     def view_of(t: dict) -> str:
@@ -679,7 +782,7 @@ class MainWindow(QMainWindow):
         s, c = self.settings, self.settings["colors"]
         done = bool(t["done"])
         fmt = s["date_format"]
-        te = self._eff(t)                       # with dates rolled up from subtasks
+        te = self._eff(t) if view != FOCUS else t     # rolled-up dates (Focus filters on own dates)
         rolled = te.get("_rolled", set())
         item.setData(0, ID_ROLE, t["id"])
         for col, (key, _, _) in enumerate(COLUMNS):
@@ -810,6 +913,9 @@ class MainWindow(QMainWindow):
             self.open_details(item.data(0, ID_ROLE))
 
     def on_header_clicked(self, col):
+        if self.current_view() == FOCUS and COLUMNS[col][0] in fz.FILTER_KEYS:
+            self.edit_focus_filter(COLUMNS[col][0])       # Focus: a filterable header opens its filter
+            return
         if self.settings.get("sort_col") == col:
             self.settings["sort_desc"] = not self.settings.get("sort_desc")
         else:
@@ -842,7 +948,7 @@ class MainWindow(QMainWindow):
     def _highlighted(self):
         """The highlighted task in the Active tab or a custom tab (or None)."""
         tree = self.current_tree()
-        if tree.view == DONE:
+        if tree.view in (DONE, FOCUS):
             return None
         it = tree.currentItem()
         if it is None or not it.isSelected():
@@ -878,7 +984,7 @@ class MainWindow(QMainWindow):
     def _add_view(self) -> str:
         """Where new tasks go: the current tab, or Active when Done is showing."""
         view = self.current_view()
-        if view == DONE:
+        if view in (DONE, FOCUS):
             view = ACTIVE
             self.tabs.setCurrentIndex(0)
         return view
@@ -994,7 +1100,7 @@ class MainWindow(QMainWindow):
 
     def move_selected(self, direction):
         tree = self.current_tree()
-        if tree.view == DONE:
+        if tree.view in (DONE, FOCUS):
             return
         if direction in ("up", "down") and self._is_sorted():
             self.set_manual_order()
@@ -1281,7 +1387,7 @@ class MainWindow(QMainWindow):
             self._marker_icon = QIcon(pm)
         target = self._highlighted()
         view = self.current_view()
-        items = self._items_by_mode.get(view, {}) if view != DONE else {}
+        items = self._items_by_mode.get(view, {}) if view not in (DONE, FOCUS) else {}
         was = self._loading
         self._loading = True          # icon changes must not count as edits
         try:
@@ -1306,6 +1412,9 @@ class MainWindow(QMainWindow):
             self.add_target_label.setText(
                 f"\u25B6 New tasks go after \u201C{name}\u201D  \u00B7  Ctrl+Enter adds inside it  \u00B7  "
                 "click empty space in the list to add at the end instead")
+        elif view == FOCUS:
+            self.add_target_label.setText("Focus shows open tasks from Active and your tabs that match the "
+                                          "filters · new tasks go to the end of Active")
         elif view not in (ACTIVE, DONE):
             self.add_target_label.setText(f"New tasks go at the end of the “{view}” tab "
                                           "(select a task to add next to it)")

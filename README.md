@@ -150,6 +150,27 @@ it up to date like everything else.
 opened with. If this computer's copy is older than one the phone or another computer has used, a warning
 appears when the list is opened or reloaded: run `checkout.bat` (and restart) to catch up.
 
+## Focus tab
+
+**Focus** (the last tab) shows the open tasks from Active and your own tabs that match the filters you set,
+as a flat list, so you can work on, say, "Work tasks due today or overdue" without the rest of the tree.
+
+- **Add a filter:** click a column header: **Realm, Category, Verb, NextDue, Deadline** or **Assigned**. Tick
+  the values to show (several are fine) and click OK. The counts next to each value are for the other filters.
+  NextDue and Deadline offer: Before today (overdue), Today, Tomorrow, This week, Next 7 days, Next 30 days,
+  Later than 30 days, No date.
+- **Several filters:** a task must match all of them. The header shows each filter's number in the order you
+  added them (Realm ①, NextDue ②, …), and the bar above the list repeats them: click one to change it, ✕ to
+  remove it (the rest renumber), or **Clear all**. It also says how many of the open tasks are shown.
+- **Sorting:** the other headers sort as usual; a filter's window also has Sort A→Z / Z→A.
+- Done tasks never show in Focus. Dates are matched on each task's own NextDue / Deadline (not dates rolled
+  up from subtasks). Hover over a task to see where it lives (tab › parent tasks).
+- Everything else works as in other tabs: tick to complete (repeating tasks move on), right-click to set fields
+  or move to a tab, double-click for details. Tasks can't be rearranged or dropped onto Focus, and new tasks
+  typed while Focus is showing go to the end of Active.
+- Your filters are saved and come back next time. "Focus" can't be used as a custom tab name.
+- Desktop only for now (the phone app doesn't have Focus yet).
+
 ## Repeating tasks
 
 Give a task a repeat and ticking it done moves its NextDue to the next date instead of moving it to Done.
