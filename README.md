@@ -150,19 +150,43 @@ it up to date like everything else.
 opened with. If this computer's copy is older than one the phone or another computer has used, a warning
 appears when the list is opened or reloaded: run `checkout.bat` (and restart) to catch up.
 
+## Column headers
+
+- A darker line at the right edge of each column name marks where to drag to resize the column.
+- At the right end of each column name is a small area, set off by a thin line, that shows ▲ (sorted
+  ascending), ▼ (descending) or nothing. Click it to sort by that column: ascending, then descending, then
+  back to your own order. In Active and Focus, clicking the **name** of Realm, Category, Verb, NextDue,
+  Deadline or Assigned opens its filter instead; for the other columns, and in Done and your own tabs,
+  clicking anywhere on the header sorts.
+
+## Filters in the Active tab
+
+The Focus filters also work in **Active**, and there they keep your tree: a matching subtask still shows
+under its parent tasks, indented as usual. Parents that don't match themselves are shown greyed, for
+context, and are expanded so the matches are visible. Subtasks that don't match are hidden.
+
+- Click a column name (Realm, Category, Verb, NextDue, Deadline, Assigned) to add or change a filter; the
+  header shows its number in the order added (①, ②, …).
+- The filter bar above the tabs (shown for Active and Focus) lists the filters; click one to change it, ✕ to
+  remove it, or **Clear all**. It says how many of Active's open tasks match and how many parents are
+  greyed for context.
+- Active and Focus share the same filters. Your own tabs and Done are never filtered.
+- The text Filter box works together with these filters: a task must match both.
+
 ## Focus tab
 
 **Focus** (the last tab) shows the open tasks from Active and your own tabs that match the filters you set,
 as a flat list, so you can work on, say, "Work tasks due today or overdue" without the rest of the tree.
 
-- **Add a filter:** click a column header: **Realm, Category, Verb, NextDue, Deadline** or **Assigned**. Tick
+- **Add a filter:** click a column name: **Realm, Category, Verb, NextDue, Deadline** or **Assigned**. Tick
   the values to show (several are fine) and click OK. The counts next to each value are for the other filters.
   NextDue and Deadline offer: Before today (overdue), Today, Tomorrow, This week, Next 7 days, Next 30 days,
   Later than 30 days, No date.
 - **Several filters:** a task must match all of them. The header shows each filter's number in the order you
   added them (Realm ①, NextDue ②, …), and the bar above the list repeats them: click one to change it, ✕ to
   remove it (the rest renumber), or **Clear all**. It also says how many of the open tasks are shown.
-- **Sorting:** the other headers sort as usual; a filter's window also has Sort A→Z / Z→A.
+- **Sorting:** click the arrow area at the right end of a column name (see Column headers); a filter's window
+  also has Sort A→Z / Z→A.
 - Done tasks never show in Focus. Dates are matched on each task's own NextDue / Deadline (not dates rolled
   up from subtasks). Hover over a task to see where it lives (tab › parent tasks).
 - Everything else works as in other tabs: tick to complete (repeating tasks move on), right-click to set fields

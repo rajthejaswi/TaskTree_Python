@@ -200,7 +200,7 @@ class FocusBar(QWidget):
         self.lay.setContentsMargins(2, 2, 2, 2)
         self.lay.setSpacing(4)
 
-    def show_filters(self, filters: list, titles: dict, shown: int, total: int):
+    def show_filters(self, filters: list, titles: dict, shown: int, total: int, what: str = "open tasks"):
         while self.lay.count():
             w = self.lay.takeAt(0).widget()
             if w is not None:
@@ -208,7 +208,8 @@ class FocusBar(QWidget):
                 w.deleteLater()
         if not filters:
             self.lay.addWidget(QLabel(
-                "Click a column header (Realm, Category, Verb, NextDue, Deadline, Assigned) to filter. "
+                "Click a column name (Realm, Category, Verb, NextDue, Deadline, Assigned) to filter; "
+                "click the small arrow area at its right end to sort. "
                 "A task must match every filter; the header shows the order they were added."))
             self.lay.addStretch(1)
             return
@@ -225,7 +226,7 @@ class FocusBar(QWidget):
             x.clicked.connect(lambda _=False, k=f["key"]: self.removeRequested.emit(k))
             self.lay.addWidget(x)
         self.lay.addStretch(1)
-        self.lay.addWidget(QLabel(f"{shown} of {total} open tasks"))
+        self.lay.addWidget(QLabel(f"{shown} of {total} {what}"))
         c = QPushButton("Clear all", self)
         c.setAutoDefault(False)
         c.clicked.connect(self.clearRequested.emit)

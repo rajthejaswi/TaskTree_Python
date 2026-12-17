@@ -25,12 +25,12 @@ import cloud
 import focus as fz
 import recur
 import version
-from focus import FOCUS, FocusFilterDialog, FocusPage
+from focus import FOCUS, FocusBar, FocusFilterDialog, FocusPage
 from repeat_ui import RepeatDialog, first_date_for, strip_from
 from version import APP_VERSION
 from db import ACTIVE, DONE, Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
-from widgets import (ROLLUP_DEFAULTS, rolled_up_dates, TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
+from widgets import (TaskHeader, ROLLUP_DEFAULTS, rolled_up_dates, TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
                      ICON_LINKS, ICON_NOTES, ID_ROLE, INFO_COL, RAW_ROLE,
                      TASK_COL, TaskDelegate, TaskTabBar, TaskTree, format_value)
 
@@ -249,13 +249,19 @@ class MainWindow(QMainWindow):
         self.focus_tree = self._make_tree(FOCUS)
         self.focus_tree.setRootIsDecorated(False)          # a flat list
         self.focus_page = FocusPage(self.focus_tree, self)
-        self.focus_page.bar.editRequested.connect(self.edit_focus_filter)
-        self.focus_page.bar.removeRequested.connect(lambda k: self.set_focus_filter(k, []))
-        self.focus_page.bar.clearRequested.connect(self.clear_focus_filters)
+        self.focus_page.bar.hide()          # the filter bar above the tabs serves Active and Focus
         self.tabs.addTab(self.focus_page, "Focus")
         self.tab_bar.accepts = lambda i: i < len(self.views)     # tasks can't be dropped on Focus
+        # Filters (shared by Active and Focus): shown above the tabs while one of those is open.
+        self.filter_bar = FocusBar(self)
+        self.filter_bar.editRequested.connect(self.edit_focus_filter)
+        self.filter_bar.removeRequested.connect(lambda k: self.set_focus_filter(k, []))
+        self.filter_bar.clearRequested.connect(self.clear_focus_filters)
+        self._filter_counts = {}
+        bl.addWidget(self.filter_bar)
         bl.addWidget(self.tabs, 1)
         self.tabs.currentChanged.connect(lambda *_: self.update_add_marker())
+        self.tabs.currentChanged.connect(lambda *_: self.update_filter_bar())
         self._sync_timer = QTimer(self, interval=15000)
         self._sync_timer.timeout.connect(self.update_sync_status)
         self._sync_timer.start()
@@ -300,6 +306,13 @@ class MainWindow(QMainWindow):
         list_font = QFont(s["font_family"], s["font_size"])
         sep = f"border-bottom: 1px solid {c['row_line']};" if s["row_lines"] else ""
         pad = s["row_padding"]
+
+        def blend(a, b, k):      # colour k of the way from a to b
+            a, b = QColor(a), QColor(b)
+            return QColor(round(a.red() + (b.red() - a.red()) * k), round(a.green() + (b.green() - a.green()) * k),
+                          round(a.blue() + (b.blue() - a.blue()) * k)).name()
+        col_edge = blend(c["header_bg"], c["header_fg"], 0.55)     # the line where a column can be resized
+        zone_line = blend(c["header_bg"], c["header_fg"], 0.3)     # sets off the sort area
         self.setStyleSheet(f"""
             QMainWindow, QDialog {{ background: {c['window_bg']}; }}
             QLabel, QCheckBox, QGroupBox {{ color: {c['window_fg']}; }}
@@ -317,12 +330,14 @@ class MainWindow(QMainWindow):
             QTreeWidget::item:selected, QListWidget::item:selected {{
                 background: {c['sel_bg']}; color: {c['sel_fg']}; }}
             QHeaderView::section {{ background: {c['header_bg']}; color: {c['header_fg']};
-                padding: 2px 4px; border: none; border-right: 1px solid {c['row_line']};
-                border-bottom: 1px solid {c['row_line']}; }}
+                padding: 2px {TaskHeader.ZONE + 6}px 2px 4px; border: none;
+                border-right: 1px solid {col_edge}; border-bottom: 1px solid {c['row_line']}; }}
         """)
         self._list_font = list_font
         for tree in self.trees.values():
             self._style_tree(tree)
+            h = tree.header()
+            h.zone_line, h.arrow_color = QColor(zone_line), QColor(c["header_fg"])
         self.restore_column_widths()
         self.refresh()
 
@@ -593,12 +608,10 @@ class MainWindow(QMainWindow):
         hdr_col = self.settings.get("sort_col", -1)
         for tree in self.trees.values():
             h = tree.header()
-            if hdr_col is not None and hdr_col >= 0:
-                h.setSortIndicatorShown(True)
-                h.setSortIndicator(hdr_col, Qt.SortOrder.DescendingOrder if self.settings.get("sort_desc")
-                                   else Qt.SortOrder.AscendingOrder)
-            else:
-                h.setSortIndicatorShown(False)
+            h.setSortIndicatorShown(False)        # TaskHeader draws its own arrow in the sort area
+            h.set_sort(hdr_col if hdr_col is not None and hdr_col >= 0 else None,
+                       self.settings.get("sort_desc"))
+        self.update_filter_bar()
         self._marker_id = None         # items were rebuilt
         self.update_add_marker()
         if self.session_token is not None:
@@ -655,21 +668,38 @@ class MainWindow(QMainWindow):
         tree.verticalScrollBar().setValue(scroll)
         self._items_by_mode[FOCUS] = id_to_item
         self._loading = False
-        # Header: filtered columns show their number, in the order the filters were added.
+        self._label_headers(tree, filters)
+        self._filter_counts[FOCUS] = (len(shown), len(pool), "open tasks (all tabs)")
+        self.tabs.setTabText(self.tabs.indexOf(self.focus_page), f"Focus ({len(shown)})")
+
+    def _label_headers(self, tree, filters):
+        """Filtered columns show their number, in the order the filters were added."""
         pos = {f["key"]: n for n, f in enumerate(filters, 1)}
         for col, (key, title, _) in enumerate(COLUMNS):
             tree.headerItem().setText(col, f"{title} {fz.number(pos[key])}" if key in pos else title)
-            tip = ("Click to filter (or sort) by this column" if key in fz.FILTER_KEYS
-                   else "Click to sort by this column")
+            tip = ("Click the name to filter by this column; click the arrow area at its right end to sort"
+                   if key in fz.FILTER_KEYS else "Click to sort by this column")
             tree.headerItem().setToolTip(col, tip)
-        titles = {k: h for k, h, _ in COLUMNS}
-        self.focus_page.bar.show_filters(filters, titles, len(shown), len(pool))
-        self.tabs.setTabText(self.tabs.indexOf(self.focus_page), f"Focus ({len(shown)})")
+
+    def update_filter_bar(self):
+        """The filter bar is shown for Active and Focus, with that tab's count."""
+        view = self.current_view() if hasattr(self, "tabs") else None
+        bar = getattr(self, "filter_bar", None)
+        if bar is None:
+            return
+        if view not in (ACTIVE, FOCUS) or view not in self._filter_counts:
+            bar.hide()
+            return
+        shown, total, what = self._filter_counts[view]
+        bar.show_filters(self._focus_filters(), {k: h for k, h, _ in COLUMNS}, shown, total, what)
+        bar.show()
 
     def edit_focus_filter(self, key: str):
         filters = self._focus_filters()
         today = date.today()
         pool = fz.candidates(self._tasks, self.view_of)
+        if self.current_view() == ACTIVE:          # counts for the tab you are looking at
+            pool = [t for t in pool if self.view_of(t) == ACTIVE]
         opts = fz.choices(key, pool, filters, today)
         n = next((i for i, f in enumerate(filters, 1) if f["key"] == key), None)
         chosen = next((f["values"] for f in filters if f["key"] == key), [])
@@ -723,21 +753,39 @@ class MainWindow(QMainWindow):
             roots.sort(key=lambda i: order.get(i, 10 ** 9))
         done = view == DONE
 
+        # Active also takes the Focus filters: matching tasks stay in their tree, and the
+        # parents above them are shown greyed, for context.
+        filters = self._focus_filters() if view == ACTIVE else []
+        today = date.today()
+        filtering = bool(needle or filters)
         keep: dict[int, bool] = {}
-        if needle:
+        context: set = set()          # shown only because a subtask matches
+        n_match = 0
+        if filtering:
             def matches(t):
-                hay = " ".join(str(t.get(k) or "") for k, _, _ in COLUMNS if k != "info")
-                hay += " " + " ".join(t.get(k) or "" for k in TIME_KEYS.values())
-                return needle in (hay + " " + (t["notes_plain"] or "")).casefold()
+                if needle and not self._text_match(t, needle):
+                    return False
+                return not filters or (not t["done"] and fz.matches(t, filters, today))
 
             def visit(tid):
-                ok = matches(tasks[tid])
+                nonlocal n_match
+                own = matches(tasks[tid])
+                ok = own
                 for c in kids(tid):
                     ok = visit(c) or ok
                 keep[tid] = ok
+                if own:
+                    n_match += 1
+                elif ok and filters:
+                    context.add(tid)
                 return ok
             for r in roots:
                 visit(r)
+        if view == ACTIVE:
+            self._label_headers(tree, filters)
+            n_open = sum(1 for t in tasks.values() if view_of(t) == ACTIVE and not t["done"])
+            extra = f", {len(context)} greyed parent(s) for context" if context else ""
+            self._filter_counts[ACTIVE] = (n_match if filters else n_open, n_open, "open tasks" + extra)
 
         self._loading = True
         tree.setUpdatesEnabled(False)
@@ -747,17 +795,22 @@ class MainWindow(QMainWindow):
 
         def build(parent_item, ids, is_root):
             for tid in self._ordered(ids, done_roots=(done and is_root)):
-                if needle and not keep.get(tid):
+                if filtering and not keep.get(tid):
                     continue
                 t = tasks[tid]
                 item = QTreeWidgetItem(parent_item if parent_item is not None else tree)
                 self._fill_item(item, t, view)
+                if tid in context:
+                    grey = QBrush(QColor(self.settings["colors"]["done_fg"]))
+                    for col in range(len(COLUMNS)):
+                        item.setForeground(col, grey)
+                    item.setToolTip(TASK_COL, f"{t['task']}\n(Shown for context: a subtask matches the filters)")
                 depth = 0 if parent_item is None else (parent_item.data(CATEGORY_COL, DEPTH_ROLE) or 0) + 1
                 item.setData(CATEGORY_COL, DEPTH_ROLE, depth)
                 id_to_item[tid] = item
                 sub = kids(tid)
                 if sub:
-                    expand_list.append((item, bool(t["expanded"]) or bool(needle)))
+                    expand_list.append((item, bool(t["expanded"]) or filtering))
                     build(item, sub, False)
 
         build(None, roots, True)
@@ -913,11 +966,19 @@ class MainWindow(QMainWindow):
             self.open_details(item.data(0, ID_ROLE))
 
     def on_header_clicked(self, col):
-        if self.current_view() == FOCUS and COLUMNS[col][0] in fz.FILTER_KEYS:
-            self.edit_focus_filter(COLUMNS[col][0])       # Focus: a filterable header opens its filter
+        hdr = self.current_tree().header()
+        in_zone = getattr(hdr, "last_click_in_zone", False)
+        if (self.current_view() in (ACTIVE, FOCUS) and COLUMNS[col][0] in fz.FILTER_KEYS
+                and not in_zone):
+            self.edit_focus_filter(COLUMNS[col][0])       # the column name opens its filter
             return
+        # Sorting: ascending, then descending, then back to your own order.
         if self.settings.get("sort_col") == col:
-            self.settings["sort_desc"] = not self.settings.get("sort_desc")
+            if self.settings.get("sort_desc"):
+                self.settings["sort_col"] = -1
+                self.settings["sort_desc"] = False
+            else:
+                self.settings["sort_desc"] = True
         else:
             self.settings["sort_col"] = col
             self.settings["sort_desc"] = False

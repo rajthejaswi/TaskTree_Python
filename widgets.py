@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QDate, QEvent, QObject, QTimer, Qt, Signal
-from PySide6.QtGui import QPainter, QPalette, QPen
+from PySide6.QtCore import QDate, QEvent, QObject, QPoint, QRect, QTimer, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QPainter, QPalette, QPen, QPolygon
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter,
-                               QDateEdit, QDoubleSpinBox, QLineEdit,
+                               QDateEdit, QDoubleSpinBox, QHeaderView, QLineEdit,
                                QStyle, QStyledItemDelegate, QStyleOptionViewItem,
                                QTabBar, QTreeWidget)
 
@@ -373,6 +373,64 @@ class TaskDelegate(QStyledItemDelegate):
 
 
 # --------------------------------------------------------------- tree
+class TaskHeader(QHeaderView):
+    """Column header with a small sort area at the right end of each column name.
+
+    The area is set off by a thin line and shows \u25b2 / \u25bc when that column is sorted (blank otherwise).
+    A click on it sorts; a click on the name can do something else (filter, in the Active and Focus tabs).
+    The line between columns, where they can be resized, is drawn by the style sheet (main.py).
+    """
+    ZONE = 16                                   # width of the sort area, in pixels
+
+    def __init__(self, parent=None):
+        super().__init__(Qt.Orientation.Horizontal, parent)
+        self.sort_col = -1
+        self.sort_desc = False
+        self.zone_line = QColor("#9aa0a6")
+        self.arrow_color = QColor("#1f2328")
+        self.last_click_in_zone = False
+
+    def set_sort(self, col, desc):
+        self.sort_col, self.sort_desc = (-1 if col is None else col), bool(desc)
+        self.viewport().update()
+
+    def zone_rect(self, rect: QRect) -> QRect:
+        return QRect(rect.right() - self.ZONE + 1, rect.top(), self.ZONE, rect.height())
+
+    def in_zone(self, pos: QPoint) -> bool:
+        i = self.logicalIndexAt(pos)
+        if i < 0:
+            return False
+        right = self.sectionViewportPosition(i) + self.sectionSize(i)
+        return right - self.ZONE - 2 <= pos.x() <= right - 4      # leave the resize edge alone
+
+    def mousePressEvent(self, e):
+        self.last_click_in_zone = self.in_zone(e.position().toPoint())
+        super().mousePressEvent(e)
+
+    def paintSection(self, painter, rect, index):
+        painter.save()
+        super().paintSection(painter, rect, index)
+        painter.restore()
+        if not rect.isValid() or rect.width() < self.ZONE + 8:
+            return
+        painter.save()
+        z = self.zone_rect(rect)
+        painter.setPen(QPen(self.zone_line, 1))
+        painter.drawLine(z.left(), rect.top() + 4, z.left(), rect.bottom() - 4)
+        if index == self.sort_col:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QBrush(self.arrow_color))
+            cx, cy = z.center().x() + 1, z.center().y()
+            if self.sort_desc:
+                pts = [QPoint(cx - 4, cy - 2), QPoint(cx + 4, cy - 2), QPoint(cx, cy + 3)]
+            else:
+                pts = [QPoint(cx - 4, cy + 2), QPoint(cx + 4, cy + 2), QPoint(cx, cy - 3)]
+            painter.drawPolygon(QPolygon(pts))
+        painter.restore()
+
+
 class TaskTree(QTreeWidget):
     moveRequested = Signal(str)                 # 'up' | 'down' | 'left' | 'right'
     dropRequested = Signal(list, object, str)   # ids, target id, 'into'|'before'|'after'|'root'
@@ -384,6 +442,7 @@ class TaskTree(QTreeWidget):
     def __init__(self, done_mode: bool, parent=None):
         super().__init__(parent)
         self.done_mode = done_mode
+        self.setHeader(TaskHeader(self))          # sort area at the end of each column name
         self.setColumnCount(len(COLUMNS))
         self.setHeaderLabels([h for _, h, _ in COLUMNS])
         self.setTreePosition(TASK_COL)          # indentation & checkbox live in the Task column
