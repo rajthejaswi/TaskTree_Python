@@ -17,13 +17,14 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QFont, QIcon, QImage, QKeySe
 from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QDialogButtonBox, QHBoxLayout, QInputDialog,
                                QLabel, QLineEdit, QMainWindow, QMenu,
-                               QMessageBox, QPushButton,
+                               QMessageBox, QPushButton, QSplashScreen,
                                QTabWidget, QToolButton, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
 import cloud
 import focus as fz
 import recur
+import single
 import version
 from focus import FocusBar, FocusFilterDialog
 from repeat_ui import RepeatDialog, first_date_for, strip_from
@@ -106,6 +107,30 @@ def set_windows_app_id():
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TaskList.Desktop.App")
         except Exception:
             pass
+
+
+def startup_splash():
+    """A small "Opening Task List…" window, shown until the main window is ready."""
+    try:
+        pm = QPixmap(340, 96)
+        pm.fill(QColor("#2b4c7e"))
+        p = QPainter(pm)
+        icon = app_icon().pixmap(56, 56)
+        p.drawPixmap(20, 20, icon)
+        p.setPen(QColor("white"))
+        f = QFont()
+        f.setPointSize(13)
+        f.setBold(True)
+        p.setFont(f)
+        p.drawText(92, 22, 240, 52, int(Qt.AlignmentFlag.AlignVCenter), "Opening Task List\u2026")
+        p.end()
+        # Not "stay on top": a OneDrive question asked while starting must not be hidden behind it.
+        sp = QSplashScreen(pm, Qt.WindowType.SplashScreen | Qt.WindowType.FramelessWindowHint)
+        sp.show()
+        QApplication.processEvents()
+        return sp
+    except Exception:      # noqa: BLE001 - the splash is only a courtesy
+        return None
 
 
 def pick_date(parent, title: str, start_iso: str = "") -> str | None:
@@ -1586,12 +1611,24 @@ def main():
     ap.add_argument("--db", default=None,
                     help="SQLite database file (default: the one chosen in Settings, else tasklist.db "
                          "next to main.py)")
+    ap.add_argument("--new-instance", action="store_true",
+                    help="start even if the app is already running (for testing with another --db)")
     args, qt_args = ap.parse_known_args()
     set_windows_app_id()
     app = QApplication([sys.argv[0]] + qt_args)
     app.setApplicationName("Task List")
     app.setStyle("Fusion")
     app.setWindowIcon(app_icon())      # used by the main window and every dialog
+
+    # Already running (or still starting)? Bring that window forward and leave quietly, before this
+    # copy touches the database.
+    instance = None
+    if not args.new_instance:
+        instance = single.SingleInstance()
+        if not instance.primary:
+            instance.ask_primary_to_show()
+            sys.exit(0)
+    splash = startup_splash()      # shows the click worked while the list loads
 
     cfg = cloud.load_config()
     db_path = os.path.abspath(args.db or cfg.get("db_path") or os.path.join(APP_DIR, "tasklist.db"))
@@ -1633,11 +1670,17 @@ def main():
     win._remember_session()
     win.update_sync_status()
     win.show()
+    if splash is not None:
+        splash.finish(win)
+    if instance is not None:
+        instance.on_show(lambda: single.bring_to_front(win))
     QTimer.singleShot(0, win.check_version)
     app.commitDataRequest.connect(win.on_session_end)      # Windows shutdown, restart or sign-out
     app.aboutToQuit.connect(win.save_and_mark_closed)
     rc = app.exec()
     win.db.close()
+    if instance is not None:
+        instance.release()
     sys.exit(rc)
 
 

@@ -21,6 +21,7 @@ Python 3.9+ on Windows, macOS or Linux.
 | `dialogs.py` | Task detail screen and Settings screen |
 | `db.py` | SQLite schema and all database operations |
 | `focus.py` | Column filters for the Active tab (filter window and the filter bar) |
+| `single.py` | Keeps to one running copy: a second click brings the open window forward |
 | `cloud.py` | OneDrive location, open/close markers shared with the phone app |
 | `icons/` | Feather app icon (PNG sizes, `app_icon.ico` for Windows, SVG source) |
 
@@ -133,6 +134,16 @@ Safety checks:
 - The database uses a single-file journal mode, so OneDrive never syncs it half-written.
 
 The location is saved in `~/.tasklist_config.json`. `python main.py --db PATH` still overrides it.
+
+## Starting the app
+
+- While the list loads, a small "Opening Task List…" window shows that the click worked.
+- Only one copy runs at a time (per Windows user). Clicking the icon again, even while it is still
+  starting, doesn't open a second copy: the open window comes to the front (or flashes on the taskbar if
+  Windows won't let it take focus), and the new copy closes quietly. This keeps the shared database from
+  being opened twice.
+- If the app crashed, the next start works normally (the old lock is ignored).
+- For testing with another database side by side: `pythonw main.py --db other.db --new-instance`.
 
 ## Version number
 
