@@ -611,9 +611,10 @@ class MainWindow(QMainWindow):
             k: self.settings.get(f"rollup_{k}", ROLLUP_DEFAULTS[k]) for k in ROLLUP_DEFAULTS})
         needle = self.filter.text().strip().casefold()
         counts = dict.fromkeys(self.views, 0)
+        left_out = self._left_out_of_count()
         for t in rows:
             v = self.view_of(t)
-            if v in counts:
+            if v in counts and not (v == ACTIVE and t["id"] in left_out):
                 counts[v] += 1
         for i, view in enumerate(self.views):
             tree = self.trees[view]
@@ -621,6 +622,10 @@ class MainWindow(QMainWindow):
                                  (tree_for_select is None or tree_for_select is tree)) else None
             self._populate(tree, view, needle, sel)
             self.tabs.setTabText(i, f"{self.view_label(view)} ({counts[view]})")
+            if view == ACTIVE:
+                n_out = sum(1 for t in rows if t["id"] in left_out and self.view_of(t) == ACTIVE)
+                self.tabs.setTabToolTip(i, f"{counts[view]} tasks counted; {n_out} left out "
+                                           "(Settings \u2192 Active count)" if n_out else "")
         hdr_col = self.settings.get("sort_col", -1)
         for tree in self.trees.values():
             h = tree.header()
@@ -642,6 +647,27 @@ class MainWindow(QMainWindow):
     def _focus_filters(self) -> list:
         return [f for f in (self.settings.get("focus_filters") or [])
                 if isinstance(f, dict) and f.get("key") in fz.FILTER_KEYS and f.get("values")]
+
+    def _left_out_of_count(self) -> set:
+        """Ids of tasks not counted in the Active tab's total (Settings → Active count)."""
+        excl = self.settings.get("count_exclude") or {}
+        excl = {k: {v.casefold() for v in (excl.get(k) or [])} for k in ("category", "verb", "status")}
+        if not any(excl.values()):
+            return set()
+        tasks = self._tasks
+
+        def own(t):
+            return any((t.get(k) or "").casefold() in vals for k, vals in excl.items() if vals)
+        out = {tid for tid, t in tasks.items() if own(t)}
+        if self.settings.get("count_exclude_subtasks", True):
+            for tid, t in tasks.items():
+                p, seen = t["parent_id"], 0
+                while p in tasks and seen < 100:
+                    if p in out and own(tasks[p]):
+                        out.add(tid)
+                        break
+                    p, seen = tasks[p]["parent_id"], seen + 1
+        return out
 
     def _label_headers(self, tree, filters):
         """Filtered columns show their number, in the order the filters were added."""

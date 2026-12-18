@@ -135,6 +135,15 @@ Safety checks:
 
 The location is saved in `~/.tasklist_config.json`. `python main.py --db PATH` still overrides it.
 
+## Active count
+
+The number on the Active tab counts its tasks, except those you leave out in **Settings → Active count**:
+tick any Categories, Verbs or Statuses (for example a "Template" category for template projects). Tasks
+with a ticked value still show in the list; they just aren't counted. By default their subtasks are left
+out too (untick "Also leave out the subtasks of a left-out task" to count them). Hover over the Active tab
+to see how many were left out. Renaming a value in the lists keeps it left out under its new name.
+Desktop only: the phone app's count is unchanged.
+
 ## Starting the app
 
 - While the list loads, a small "Opening Task List…" window shows that the click worked.

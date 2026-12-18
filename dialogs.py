@@ -43,6 +43,9 @@ DEFAULT_SETTINGS = {
     "default_category": "Task",
     "rollup_followup": "earliest",    # blank NextDue on a parent shows its subtasks' earliest
     "rollup_complete_by": "latest",   # blank Deadline on a parent shows its subtasks' latest
+    # Not counted in the Active tab's total (e.g. template projects): tasks with these values
+    "count_exclude": {"category": [], "verb": [], "status": []},
+    "count_exclude_subtasks": True,   # ... and the subtasks under them
     "colors": {
         "banner_bg": "#2b4c7e",
         "banner_fg": "#ffffff",
@@ -1173,6 +1176,33 @@ class SettingsDialog(QDialog):
             ll.addWidget(ed)
         tabs.addTab(lists, "Realms / Categories / Verbs / Statuses")
 
+        # ---------- Active count
+        cnt = QWidget()
+        cl = QVBoxLayout(cnt)
+        cl.addWidget(QLabel("Tasks with any of the ticked values are left out of the number on the Active tab "
+                            "(for example template projects). They still show in the list."))
+        row = QHBoxLayout()
+        excl = s.get("count_exclude") or {}
+        self.count_lists = {}
+        for kind, title in (("category", "Category"), ("verb", "Verb"), ("status", "Status")):
+            box = QGroupBox(title)
+            bl = QVBoxLayout(box)
+            lw = QListWidget()
+            chosen = list(excl.get(kind) or [])
+            for v in self.db.get_lookup(kind) + [v for v in chosen if v not in self.db.get_lookup(kind)]:
+                it = QListWidgetItem(v)
+                it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                it.setCheckState(Qt.CheckState.Checked if v in chosen else Qt.CheckState.Unchecked)
+                lw.addItem(it)
+            bl.addWidget(lw)
+            row.addWidget(box)
+            self.count_lists[kind] = lw
+        cl.addLayout(row, 1)
+        self.count_subtasks = QCheckBox("Also leave out the subtasks of a left-out task")
+        self.count_subtasks.setChecked(bool(s.get("count_exclude_subtasks", True)))
+        cl.addWidget(self.count_subtasks)
+        tabs.addTab(cnt, "Active count")
+
         # ---------- Columns
         cols = QWidget()
         cl = QVBoxLayout(cols)
@@ -1327,15 +1357,26 @@ class SettingsDialog(QDialog):
         s["row_lines"] = self.row_lines.isChecked()
         s["strike_done"] = self.strike.isChecked()
         s["colors"] = {k: b.color for k, b in self.color_btns.items()}
+        excl = {}
+        for kind, lw in self.count_lists.items():
+            excl[kind] = [lw.item(i).text() for i in range(lw.count())
+                          if lw.item(i).checkState() == Qt.CheckState.Checked]
+        s["count_exclude_subtasks"] = self.count_subtasks.isChecked()
         for kind, ed in (("context", self.ed_context), ("category", self.ed_category),
                          ("verb", self.ed_verb), ("status", self.ed_status)):
             names, renames = ed.result()
+            if kind in excl:     # a renamed value stays left out under its new name
+                excl[kind] = [renames.get(v, v) for v in excl[kind]]
+                lw = self.count_lists[kind]
+                for i in range(lw.count()):
+                    lw.item(i).setText(renames.get(lw.item(i).text(), lw.item(i).text()))
             for old, new in renames.items():
                 self.db.rename_value(kind, old, new)
             self.db.set_lookup(kind, names)
             # re-baseline so a second Apply doesn't repeat renames
             for i in range(ed.lw.count()):
                 ed.lw.item(i).setData(Qt.ItemDataRole.UserRole, ed.lw.item(i).text())
+        s["count_exclude"] = excl
         self.win.save_settings()
         self.win.apply_settings()
 
