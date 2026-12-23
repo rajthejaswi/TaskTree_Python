@@ -4,10 +4,11 @@ from __future__ import annotations
 import copy
 import os
 import re
+import socket
 import tempfile
 from datetime import date
 
-from PySide6.QtCore import QUrl, Qt, Signal
+from PySide6.QtCore import QByteArray, QUrl, Qt, Signal
 from PySide6.QtGui import (QColor, QDesktopServices, QFont, QKeySequence,
                            QShortcut, QTextCharFormat, QTextListFormat)
 from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
@@ -15,7 +16,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
                                QFontComboBox, QFormLayout, QGridLayout,
                                QGroupBox, QHBoxLayout, QInputDialog, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem,
-                               QMessageBox, QPushButton, QSpinBox, QSplitter,
+                               QMessageBox, QPushButton, QSizePolicy, QSpinBox, QSplitter,
                                QTabWidget, QTextEdit, QToolButton, QVBoxLayout,
                                QWidget)
 
@@ -622,8 +623,9 @@ class DetailDialog(QDialog):
         root.addLayout(grid)
 
         # ---------------- notes / urls / attachments
-        split = QSplitter(Qt.Orientation.Vertical, self)
-        split.setChildrenCollapsible(False)
+        # URLs and Attachments are just tall enough for their buttons; Notes takes the rest.
+        split = QVBoxLayout()
+        split.setSpacing(6)
 
         g_notes = QGroupBox("Notes", self)
         vl = QVBoxLayout(g_notes)
@@ -632,7 +634,7 @@ class DetailDialog(QDialog):
         self.notes.set_html(t.get("notes_html", ""))
         self.notes.edit.setMinimumHeight(self.notes.edit.fontMetrics().lineSpacing() * 6)
         vl.addWidget(self.notes)
-        split.addWidget(g_notes)
+        split.addWidget(g_notes, 1)
 
         # URLs
         g_urls = QGroupBox("URLs", self)
@@ -642,7 +644,7 @@ class DetailDialog(QDialog):
         self.url_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
         self.url_list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.url_list.itemDoubleClicked.connect(lambda it: self._open_url(self._url_of(it)))
-        self.url_list.setMinimumHeight(self._rows_height(self.url_list))
+        self._fit_to_buttons(self.url_list)
         hl.addWidget(self.url_list, 1)
         hl.addLayout(self._button_column([
             ("Add…", self._add_url), ("Edit…", self._edit_url),
@@ -651,6 +653,7 @@ class DetailDialog(QDialog):
             ("▼", lambda: self._shift(self.url_list, 1))]))
         for u in (self.db.get_urls(task_id) if task_id else []):
             self._append_url(u["url"], u["title"])
+        g_urls.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         split.addWidget(g_urls)
 
         # Attachments
@@ -661,7 +664,7 @@ class DetailDialog(QDialog):
         self.att_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
         self.att_list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.att_list.itemDoubleClicked.connect(lambda it: self._open_attachment(it))
-        self.att_list.setMinimumHeight(self._rows_height(self.att_list))
+        self._fit_to_buttons(self.att_list)
         FileDropList.install(self.att_list, self._add_files)
         hl.addWidget(self.att_list, 1)
         hl.addLayout(self._button_column([
@@ -673,11 +676,9 @@ class DetailDialog(QDialog):
         for a in (self.db.list_attachments(task_id) if task_id else []):
             self._append_attachment({"id": a["id"], "filename": a["filename"], "title": a.get("title") or "",
                                      "size": a["size"], "data": None})
+        g_att.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         split.addWidget(g_att)
-        split.setStretchFactor(0, 3)
-        split.setStretchFactor(1, 1)
-        split.setStretchFactor(2, 1)
-        root.addWidget(split, 1)
+        root.addLayout(split, 1)
 
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Save
                               | QDialogButtonBox.StandardButton.Cancel, self)
@@ -689,24 +690,73 @@ class DetailDialog(QDialog):
         # at least ~100 characters wide for notes / URLs / attachments
         self.setMinimumWidth(chars_width(self.url_list, 100) + 160)
         self.resize(max(self.minimumWidth(), chars_width(self, 120)), 760)
+        geo = self.db.get_setting(self.geometry_key())     # last size and place, on this computer
+        if geo:
+            try:
+                self.restoreGeometry(QByteArray.fromBase64(str(geo).encode()))
+            except Exception:      # noqa: BLE001 - fall back to the default size
+                pass
         self.task.setFocus()
         self._baseline = self._snapshot()       # to tell whether anything changed
 
     # ---- helpers
+    @staticmethod
+    def geometry_key() -> str:
+        """Settings key for this window's size and place: per computer, since screens differ."""
+        return "detail_geometry@" + (socket.gethostname() or "pc")
+
+    def done(self, r):
+        """Remember the size and place whichever way the window closes (Save, Cancel, X, Escape)."""
+        try:
+            self.db.set_setting(self.geometry_key(), bytes(self.saveGeometry().toBase64()).decode())
+        except Exception:          # noqa: BLE001 - never block closing
+            pass
+        super().done(r)
+
+    @staticmethod
+    def _fit_to_buttons(lw: QListWidget):
+        """Let the list take whatever height its buttons need, rather than asking for its own."""
+        lw.setMinimumHeight(lw.fontMetrics().height() * 2 + 2 * lw.frameWidth() + 8)
+        lw.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)
+
     def _rows_height(self, lw: QListWidget) -> int:
         row = lw.fontMetrics().height() + 6
         return row * self.VISIBLE_ROWS + 2 * lw.frameWidth() + 2
 
     def _button_column(self, specs):
-        v = QVBoxLayout()
-        v.setSpacing(3)
+        """The buttons in two columns, with ▲ ▼ sharing one cell, so the box stays short."""
+        g = QGridLayout()
+        g.setSpacing(3)
+        cells = []
+        arrows = None
         for text, slot in specs:
             b = QPushButton(text, self)
             b.setAutoDefault(False)
             b.clicked.connect(slot)
-            v.addWidget(b)
-        v.addStretch(1)
-        return v
+            if text in ("\u25b2", "\u25bc"):
+                if arrows is None:
+                    arrows = QHBoxLayout()
+                    arrows.setSpacing(3)
+                    cells.append(arrows)
+                arrows.addWidget(b)
+            else:
+                cells.append(b)
+        wide = max((c.sizeHint().width() for c in cells if isinstance(c, QPushButton)), default=60)
+        if arrows is not None:          # the two arrows together are as wide as one button
+            for i in range(arrows.count()):
+                ab = arrows.itemAt(i).widget()
+                ab.setMinimumWidth(0)
+                ab.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        for c in (0, 1):
+            g.setColumnMinimumWidth(c, wide)
+            g.setColumnStretch(c, 1)
+        for i, cell in enumerate(cells):
+            if isinstance(cell, QHBoxLayout):
+                g.addLayout(cell, i // 2, i % 2)
+            else:
+                g.addWidget(cell, i // 2, i % 2)
+        g.setRowStretch((len(cells) + 1) // 2, 1)
+        return g
 
     @staticmethod
     def _shift(lw: QListWidget, delta: int):
