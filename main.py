@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QApplication, QCalendarWidget, QDialog,
                                QVBoxLayout, QWidget)
 
 import cloud
+import deps
 import focus as fz
 import recur
 import single
@@ -31,7 +32,7 @@ from repeat_ui import RepeatDialog, first_date_for, strip_from
 from version import APP_VERSION
 from db import ACTIVE, DONE, Database
 from dialogs import BulkEditDialog, DetailDialog, SettingsDialog, merged_settings
-from widgets import (TaskHeader, ROLLUP_DEFAULTS, rolled_up_dates, TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
+from widgets import (TaskHeader, ICON_BLOCKED, ROLLUP_DEFAULTS, rolled_up_dates, TIME_KEYS, TimeEdit, deadline_overdue, nextdue_reached, normalize_time, CATEGORY_COL, CHECK_ROLE, COL_INDEX, COLUMNS, DEPTH_ROLE, ICON_ATTACH,
                      ICON_LINKS, ICON_NOTES, ID_ROLE, INFO_COL, RAW_ROLE,
                      TASK_COL, TaskDelegate, TaskTabBar, TaskTree, format_value)
 
@@ -166,6 +167,7 @@ class MainWindow(QMainWindow):
         self._loading = False
         self._syncing_widths = False
         self._tasks: dict[int, dict] = {}
+        self._waits, self._blocked, self._blocks = [], {}, {}      # "Waits for" links (deps.py)
         self._width_timer = QTimer(self, singleShot=True, interval=400)
         self._width_timer.timeout.connect(self._save_widths)
 
@@ -593,6 +595,12 @@ class MainWindow(QMainWindow):
         self.sync_tabs()
         rows = self.db.fetch_all()
         self._tasks = {r["id"]: r for r in rows}
+        # "Waits for" links (deps.py): blocked tasks are greyed with a lock and can be filtered on.
+        self._waits = self.db.all_waits()
+        self._blocked = deps.blocked_by(self._tasks, self._waits)
+        self._blocks = deps.blocks(self._waits)
+        for tid, t in self._tasks.items():
+            t["blocked"] = tid in self._blocked
         children: dict = {}
         for r in rows:   # rows are already ordered by parent, position
             children.setdefault(r["parent_id"], []).append(r["id"])
@@ -668,6 +676,10 @@ class MainWindow(QMainWindow):
                         break
                     p, seen = tasks[p]["parent_id"], seen + 1
         return out
+
+    def _task_name(self, tid) -> str:
+        t = self._tasks.get(tid)
+        return f"\u201c{t['task']}\u201d" if t else "(deleted)"
 
     def _label_headers(self, tree, filters):
         """Filtered columns show their number, in the order the filters were added."""
@@ -846,6 +858,13 @@ class MainWindow(QMainWindow):
                 if n_att:
                     parts.append(f"{ICON_ATTACH}{n_att}")
                     tips.append(f"{n_att} attachment(s)")
+                waiting = self._blocked.get(t["id"]) if not done else None
+                if waiting:
+                    parts.insert(0, ICON_BLOCKED)
+                    tips.insert(0, "Waits for: " + ", ".join(self._task_name(w) for w in waiting))
+                waiters = [w for w in self._blocks.get(t["id"], []) if w in self._tasks]
+                if waiters:
+                    tips.append(f"Blocks {len(waiters)} task(s): " + ", ".join(self._task_name(w) for w in waiters))
                 item.setText(col, "  ".join(parts))
                 item.setToolTip(col, "\n".join(tips + ["Double-click to open details"]))
                 continue
@@ -904,6 +923,12 @@ class MainWindow(QMainWindow):
                 item.setForeground(TASK_COL, QBrush(QColor(c["overdue_fg"])))
             if nextdue_reached(te, today, now_hm):
                 item.setForeground(COL_INDEX["followup"], QBrush(QColor(c["followup_fg"])))
+            if t["id"] in self._blocked:      # waits for other tasks: greyed in place, never hidden
+                grey = QBrush(QColor(c["done_fg"]))
+                late = deadline_overdue(te, today, now_hm)
+                for col in range(len(COLUMNS)):
+                    if not (late and col == COL_INDEX["complete_by"]):     # an overdue Deadline stays red
+                        item.setForeground(col, grey)
 
     # ================================================================ events
     def on_item_changed(self, item: QTreeWidgetItem, col: int):

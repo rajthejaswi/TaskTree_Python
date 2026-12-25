@@ -21,6 +21,8 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QCompleter,
                                QWidget)
 
 import cloud
+import deps
+from db import DONE as DONE_VIEW
 import recur
 from repeat_ui import RepeatDialog, first_date_for
 from version import APP_VERSION
@@ -622,6 +624,30 @@ class DetailDialog(QDialog):
             grid.setColumnStretch(c, 1)
         root.addLayout(grid)
 
+        # ---------------- waits for (deps.py): this task can't start until these are done
+        g_wait = QGroupBox("Waits for (greyed with \U0001F512 in the list until these are done)", self)
+        wl = QHBoxLayout(g_wait)
+        wl.setContentsMargins(6, 4, 6, 6)
+        self.wait_list = QListWidget(g_wait)
+        self.wait_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        self.wait_list.itemDoubleClicked.connect(lambda it: self._open_waited(it))
+        rows2 = (self.wait_list.fontMetrics().height() + 4) * 2 + 2 * self.wait_list.frameWidth() + 4
+        self.wait_list.setFixedHeight(rows2)                  # two entries, then it scrolls
+        wl.addWidget(self.wait_list, 1)
+        wl.addLayout(self._button_column([("Add…", self._add_waits), ("Remove", self._remove_waits)]))
+        g_wait.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        root.addWidget(g_wait)
+        for w in (self.db.get_waits(task_id) if task_id else []):
+            self._append_wait(w)
+        waiters = [r[0] for r in self.db.conn.execute(
+            "SELECT task_id FROM task_waits WHERE waits_for=?", (task_id,))] if task_id else []
+        names = [self._task_label(w) for w in waiters]
+        self.blocks_text = f"Blocks {len(names)} task(s): " + ", ".join(names) if names else ""
+        if names:     # the other direction, in the box's title so it costs no height
+            short = ", ".join(names) if len(", ".join(names)) <= 60 else ", ".join(names)[:58] + "\u2026"
+            g_wait.setTitle(g_wait.title() + f"   \u00b7   Blocks {len(names)}: {short}")
+            g_wait.setToolTip(self.blocks_text)
+
         # ---------------- notes / urls / attachments
         # URLs and Attachments are just tall enough for their buttons; Notes takes the rest.
         split = QVBoxLayout()
@@ -698,6 +724,43 @@ class DetailDialog(QDialog):
                 pass
         self.task.setFocus()
         self._baseline = self._snapshot()       # to tell whether anything changed
+
+    # ---- waits for
+    def _task_label(self, tid) -> str:
+        t = self.db.get_task(tid)
+        return f"\u201c{t['task']}\u201d" if t else "(deleted)"
+
+    def _wait_ids(self) -> list:
+        return [self.wait_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.wait_list.count())]
+
+    def _append_wait(self, tid):
+        t = self.db.get_task(tid)
+        if not t:
+            return
+        made = {w: c for a, w, c in getattr(self.win, "_waits", []) if a == self.task_id}
+        finished = deps.satisfied(made.get(tid, "9999"), t)      # a link not saved yet counts as new
+        mark = "\u2713 " if finished else "\U0001F512 "
+        it = QListWidgetItem(mark + t["task"] + ("   (done)" if t["done"] else "   (ticked since)" if finished else ""))
+        it.setData(Qt.ItemDataRole.UserRole, tid)
+        it.setToolTip("Double-click to open this task" +
+                      ("\nRepeats: ticking it done counts as finished" if t.get("recur") and not t["done"] else ""))
+        self.wait_list.addItem(it)
+
+    def _add_waits(self):
+        dlg = WaitsPicker(self, self.win, self.task_id, self.parent_id, self._wait_ids())
+        if dlg.exec():
+            for tid in dlg.chosen():
+                if tid not in self._wait_ids():
+                    self._append_wait(tid)
+
+    def _remove_waits(self):
+        for it in self.wait_list.selectedItems():
+            self.wait_list.takeItem(self.wait_list.row(it))
+
+    def _open_waited(self, it):
+        tid = it.data(Qt.ItemDataRole.UserRole)
+        if tid is not None and tid != self.task_id:
+            DetailDialog(self.win, tid).exec()
 
     # ---- helpers
     @staticmethod
@@ -945,6 +1008,7 @@ class DetailDialog(QDialog):
             tuple((self._url_of(self.url_list.item(i)), self._title_of(self.url_list.item(i)))
                   for i in range(self.url_list.count())),
             tuple((a.get("id"), a.get("filename"), a.get("title") or "") for a in atts if a),
+            tuple(self._wait_ids()),
         )
 
     def reject(self):
@@ -1015,7 +1079,93 @@ class DetailDialog(QDialog):
         recs = [self.att_list.item(i).data(Qt.ItemDataRole.UserRole)
                 for i in range(self.att_list.count())]
         self.db.save_attachments(self.task_id, recs)
+        self.db.set_waits(self.task_id, self._wait_ids())
         self.accept()
+
+
+class WaitsPicker(QDialog):
+    """Pick the tasks a task waits for: open tasks, its own project first, with a search box.
+    Tasks that would close a loop (A waits for B waits for A) aren't offered."""
+
+    def __init__(self, parent, win, task_id, parent_id, current: list):
+        super().__init__(parent)
+        self.setWindowTitle("Waits for")
+        tasks, order = win._tasks, getattr(win, "_tree_order", {})
+        me = task_id if task_id is not None else -1
+        links = [l for l in win._waits if l[0] != me] + [(me, w, "") for w in current]
+
+        def root_of(tid):
+            seen = 0
+            while tid in tasks and tasks[tid]["parent_id"] in tasks and seen < 100:
+                tid, seen = tasks[tid]["parent_id"], seen + 1
+            return tid
+        home = root_of(task_id if task_id in tasks else parent_id) if (task_id in tasks or parent_id in tasks) else None
+
+        def path(tid):
+            names, p = [], tasks[tid]["parent_id"]
+            while p in tasks and len(names) < 20:
+                names.append(tasks[p]["task"])
+                p = tasks[p]["parent_id"]
+            return " \u203a ".join(names[::-1])
+        self._rows = []
+        for tid, t in tasks.items():
+            if t["done"] or tid == task_id or tid in current or win.view_of(t) == DONE_VIEW:
+                continue
+            if deps.would_cycle(links, me, tid):
+                continue
+            same = home is not None and root_of(tid) == home
+            self._rows.append((0 if same else 1, order.get(tid, 10 ** 9), tid, t["task"], path(tid), same))
+        self._rows.sort()
+        lay = QVBoxLayout(self)
+        lay.addWidget(QLabel("Tick the tasks that must be finished before this one can start. "
+                             "Tasks in the same project are listed first."))
+        self.search = QLineEdit(self)
+        self.search.setPlaceholderText("Search tasks…")
+        self.search.textChanged.connect(self._fill)
+        lay.addWidget(self.search)
+        self.lw = QListWidget(self)
+        lay.addWidget(self.lw, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, self)
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        lay.addWidget(bb)
+        self._ticked: set = set()
+        self.lw.itemChanged.connect(self._on_tick)
+        self._fill()
+        self.resize(chars_width(self, 80), 520)
+        self.search.setFocus()
+
+    def _fill(self):
+        needle = self.search.text().strip().casefold()
+        self.lw.blockSignals(True)
+        self.lw.clear()
+        shown_other_header = False
+        for grp, _, tid, name, where, same in self._rows:
+            if needle and needle not in (name + " " + where).casefold():
+                continue
+            if grp == 1 and not shown_other_header and any(r[0] == 0 for r in self._rows):
+                sep = QListWidgetItem("\u2014 Other projects \u2014")
+                sep.setFlags(Qt.ItemFlag.NoItemFlags)
+                self.lw.addItem(sep)
+                shown_other_header = True
+            it = QListWidgetItem(name + (f"     \u2014 {where}" if where else ""))
+            it.setData(Qt.ItemDataRole.UserRole, tid)
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            it.setCheckState(Qt.CheckState.Checked if tid in self._ticked else Qt.CheckState.Unchecked)
+            self.lw.addItem(it)
+        self.lw.blockSignals(False)
+
+    def _on_tick(self, it):
+        tid = it.data(Qt.ItemDataRole.UserRole)
+        if tid is None:
+            return
+        if it.checkState() == Qt.CheckState.Checked:
+            self._ticked.add(tid)
+        else:
+            self._ticked.discard(tid)
+
+    def chosen(self) -> list:
+        return [r[2] for r in self._rows if r[2] in self._ticked]
 
 
 # ==================================================================== settings

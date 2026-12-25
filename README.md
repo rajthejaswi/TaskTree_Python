@@ -199,6 +199,20 @@ context, and are expanded so the matches are visible. Subtasks that don't match 
 - Desktop only for now (the phone app doesn't have filters yet).
 - The text Filter box works together with these filters: a task must match both.
 
+## Waits for (task dependencies)
+
+A task can wait for one or more other tasks, in the same project or anywhere else in the list.
+
+- In the detail window, **Waits for → Add…** opens a picker: tasks in the same project come first, and a search
+  box finds anything else. Tasks that would make a loop (A waits for B, B waits for A) aren't offered.
+- While anything it waits for is unfinished, the task stays **in its place, greyed, with a 🔒 in Info**. Hover
+  over Info to see what it waits for; a task others wait on shows "Blocks n task(s)" there and in its detail window.
+- It unlocks by itself when the last one is ticked done. Ticking a **repeating** task counts as finishing it.
+  Deleting a task removes its links.
+- Click the **Info** column name to filter the Active tab on **Ready** or **Blocked**.
+- Links are stored in the shared database (table `task_waits`), so the phone app (version 25) shows them too.
+  The rules are in `deps.py`, tested with `tests/waits_cases.json`, which the phone app's tests use as well.
+
 ## Repeating tasks
 
 Give a task a repeat and ticking it done moves its NextDue to the next date instead of moving it to Done.

@@ -1,0 +1,41 @@
+{
+  "_about": "Shared by the desktop (tests/test_waits.py) and phone (WaitsTest.kt) apps. links: [task, waits_for, created_at]. blocked: task -> blockers still pending (sorted). cycles: [task, waits_for, would_cycle].",
+  "cases": [
+    {"name": "open blocker blocks",
+     "tasks": [{"id": 1}, {"id": 2}], "links": [[2, 1, "2026-12-25T10:00:00"]],
+     "blocked": {"2": [1]}},
+    {"name": "done blocker frees",
+     "tasks": [{"id": 1, "done": true}, {"id": 2}], "links": [[2, 1, "2026-12-25T10:00:00"]],
+     "blocked": {}},
+    {"name": "any open blocker of several",
+     "tasks": [{"id": 1, "done": true}, {"id": 3}, {"id": 2}],
+     "links": [[2, 1, "2026-12-25T10:00:00"], [2, 3, "2026-12-25T10:00:00"]],
+     "blocked": {"2": [3]}},
+    {"name": "done task is never shown blocked",
+     "tasks": [{"id": 1}, {"id": 2, "done": true}], "links": [[2, 1, "2026-12-25T10:00:00"]],
+     "blocked": {}},
+    {"name": "missing blocker frees",
+     "tasks": [{"id": 2}], "links": [[2, 9, "2026-12-25T10:00:00"]],
+     "blocked": {}},
+    {"name": "repeating blocker ticked after the link frees",
+     "tasks": [{"id": 1, "recur": "FREQ=WEEKLY", "last_done": "2026-12-26T08:00:00"}, {"id": 2}],
+     "links": [[2, 1, "2026-12-25T10:00:00"]], "blocked": {}},
+    {"name": "repeating blocker ticked before the link still blocks",
+     "tasks": [{"id": 1, "recur": "FREQ=WEEKLY", "last_done": "2026-12-20T08:00:00"}, {"id": 2}],
+     "links": [[2, 1, "2026-12-25T10:00:00"]], "blocked": {"2": [1]}},
+    {"name": "repeating blocker never ticked blocks",
+     "tasks": [{"id": 1, "recur": "FREQ=DAILY"}, {"id": 2}],
+     "links": [[2, 1, "2026-12-25T10:00:00"]], "blocked": {"2": [1]}},
+    {"name": "last_done without a repeat rule doesn't count",
+     "tasks": [{"id": 1, "last_done": "2026-12-26T08:00:00"}, {"id": 2}],
+     "links": [[2, 1, "2026-12-25T10:00:00"]], "blocked": {"2": [1]}},
+    {"name": "chain: only the direct link matters",
+     "tasks": [{"id": 1}, {"id": 2, "done": true}, {"id": 3}],
+     "links": [[2, 1, "2026-12-25T10:00:00"], [3, 2, "2026-12-25T10:00:00"]],
+     "blocked": {}}
+  ],
+  "cycles": {
+    "links": [[2, 1, ""], [3, 2, ""], [5, 4, ""]],
+    "checks": [[1, 1, true], [1, 3, true], [1, 2, true], [4, 3, false], [3, 1, false], [1, 5, false], [4, 5, true]]
+  }
+}

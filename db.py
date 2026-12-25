@@ -70,6 +70,15 @@ CREATE TABLE IF NOT EXISTS lookups (
     UNIQUE(kind, name)
 );
 
+-- "Waits for" links (see deps.py): task_id can't start until waits_for is finished.
+CREATE TABLE IF NOT EXISTS task_waits (
+    task_id    INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    waits_for  INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    created_at TEXT    NOT NULL DEFAULT '',
+    PRIMARY KEY (task_id, waits_for)
+);
+CREATE INDEX IF NOT EXISTS ix_waits_for ON task_waits(waits_for);
+
 CREATE TABLE IF NOT EXISTS settings (
     key    TEXT PRIMARY KEY,
     value  TEXT
@@ -217,6 +226,27 @@ class Database:
         self._renumber(sibs)
         self.conn.commit()
         return new_id
+
+    # ----------------------------------------------------------- waits for
+    def all_waits(self) -> list[tuple]:
+        """Every link as (task_id, waits_for, created_at)."""
+        return [tuple(r) for r in self.conn.execute("SELECT task_id, waits_for, created_at FROM task_waits")]
+
+    def get_waits(self, task_id: int) -> list[int]:
+        return [r[0] for r in self.conn.execute(
+            "SELECT waits_for FROM task_waits WHERE task_id=? ORDER BY created_at, waits_for", (task_id,))]
+
+    def set_waits(self, task_id: int, waits_for: Iterable[int]):
+        """Make task_id wait for exactly these tasks; links that stay keep their original time."""
+        want = list(dict.fromkeys(w for w in waits_for if w != task_id))
+        have = set(self.get_waits(task_id))
+        drop = have - set(want)
+        self.conn.executemany("DELETE FROM task_waits WHERE task_id=? AND waits_for=?",
+                              [(task_id, w) for w in drop])
+        now = _now()
+        self.conn.executemany("INSERT OR IGNORE INTO task_waits(task_id, waits_for, created_at) VALUES (?,?,?)",
+                              [(task_id, w, now) for w in want if w not in have])
+        self.conn.commit()
 
     def update_task(self, task_id: int, **fields):
         data = {k: v for k, v in fields.items() if k in _UPDATABLE}

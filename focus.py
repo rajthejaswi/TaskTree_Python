@@ -13,7 +13,11 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, Q
                                QPushButton, QToolButton, QVBoxLayout, QWidget)
 
 # Columns that can be filtered, in the order of the request; title as in the header.
-FILTER_KEYS = ("context", "category", "verb", "followup", "complete_by", "assigned_to")
+FILTER_KEYS = ("context", "category", "verb", "followup", "complete_by", "assigned_to", "info")
+# The Info column filters on whether a task can start now ("Waits for" links, see deps.py).
+READY_KEY = "info"
+READY_CHOICES = [("ready", "Ready (can start now)"), ("blocked", "Blocked (waits for other tasks)")]
+READY_LABEL = dict(READY_CHOICES)
 DATE_KEYS = ("followup", "complete_by")
 BLANK = ""                                   # the "(blank)" choice for text columns
 
@@ -62,6 +66,8 @@ def date_bucket_match(iso: str, bucket: str, today: date) -> bool:
 
 
 def value_of(t: dict, key: str) -> str:
+    if key == READY_KEY:
+        return "blocked" if t.get("blocked") else "ready"
     return (t.get(key) or "").strip()
 
 
@@ -93,6 +99,8 @@ def choices(key: str, pool: list, filters: list, today: date, known=()) -> list:
     if key in DATE_KEYS:
         return [(b, label, sum(1 for t in rest if date_bucket_match(value_of(t, key), b, today)))
                 for b, label in DATE_CHOICES]
+    if key == READY_KEY:
+        return [(v, label, sum(1 for t in rest if value_of(t, key) == v)) for v, label in READY_CHOICES]
     counts: dict = {}
     names: dict = {}
     for t in rest:
@@ -111,6 +119,8 @@ def describe(f: dict) -> str:
     vals = f.get("values") or []
     if f["key"] in DATE_KEYS:
         words = [DATE_LABEL.get(v, v) for v in vals]
+    elif f["key"] == READY_KEY:
+        words = [READY_LABEL.get(v, v).split(" (")[0] for v in vals]
     else:
         words = [v or "(blank)" for v in vals]
     text = ", ".join(words)
@@ -207,7 +217,7 @@ class FocusBar(QWidget):
                 w.deleteLater()
         if not filters:
             self.lay.addWidget(QLabel(
-                "Click a column name (Realm, Category, Verb, NextDue, Deadline, Assigned) to filter; "
+                "Click a column name (Realm, Category, Verb, NextDue, Deadline, Assigned; Info for Ready / Blocked) to filter; "
                 "click the small arrow area at its right end to sort. "
                 "A task must match every filter; the header shows the order they were added."))
             self.lay.addStretch(1)

@@ -45,6 +45,7 @@ NULL_DATE = QDate(1900, 1, 1)
 ICON_NOTES = "\U0001F4DD"   # memo
 ICON_LINKS = "\U0001F517"   # link
 ICON_ATTACH = "\U0001F4CE"  # paperclip
+ICON_BLOCKED = "\U0001F512"  # lock: waits for other tasks (deps.py)
 
 
 def iso_to_qdate(s: str) -> QDate | None:
