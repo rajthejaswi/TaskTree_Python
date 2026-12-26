@@ -248,6 +248,26 @@ class Database:
                               [(task_id, w, now) for w in want if w not in have])
         self.conn.commit()
 
+    def add_waits(self, task_ids: Iterable[int], waits_for: Iterable[int]) -> int:
+        """Make each of task_ids also wait for each of waits_for (multi-edit). Returns links added."""
+        now, n, wf = _now(), 0, list(waits_for)
+        for t in task_ids:
+            for w in wf:
+                if t != w:
+                    n += self.conn.execute("INSERT OR IGNORE INTO task_waits(task_id, waits_for, created_at) "
+                                           "VALUES (?,?,?)", (t, w, now)).rowcount
+        self.conn.commit()
+        return n
+
+    def remove_waits(self, task_ids: Iterable[int], waits_for: Iterable[int]) -> int:
+        """Take these links off each of task_ids (multi-edit). Returns links removed."""
+        n, wf = 0, list(waits_for)
+        for t in task_ids:
+            for w in wf:
+                n += self.conn.execute("DELETE FROM task_waits WHERE task_id=? AND waits_for=?", (t, w)).rowcount
+        self.conn.commit()
+        return n
+
     def update_task(self, task_id: int, **fields):
         data = {k: v for k, v in fields.items() if k in _UPDATABLE}
         if not data:

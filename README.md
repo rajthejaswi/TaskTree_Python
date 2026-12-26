@@ -210,6 +210,9 @@ A task can wait for one or more other tasks, in the same project or anywhere els
 - It unlocks by itself when the last one is ticked done. Ticking a **repeating** task counts as finishing it.
   Deleting a task removes its links.
 - Click the **Info** column name to filter the Active tab on **Ready** or **Blocked**.
+- **Several at once (version 26):** select tasks and press Enter / F2. In the multi-edit window, **Waits for →
+  Add to all…** makes every selected task wait for the tasks you tick; **Remove from all…** lists their links
+  ("2 of 3 wait for it") and takes the ticked ones off all of them.
 - Links are stored in the shared database (table `task_waits`), so the phone app (version 25) shows them too.
   The rules are in `deps.py`, tested with `tests/waits_cases.json`, which the phone app's tests use as well.
 

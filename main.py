@@ -1398,8 +1398,16 @@ class MainWindow(QMainWindow):
         if not dlg.exec():
             return
         changes = dlg.changes()
+        added = self.db.add_waits(ids, dlg.wait_add) if dlg.wait_add else 0
+        removed = self.db.remove_waits(ids, dlg.wait_remove) if dlg.wait_remove else 0
+        links_msg = ", ".join(m for m in (f"added {added} link(s)" if added else "",
+                                          f"removed {removed} link(s)" if removed else "") if m)
         if not changes:
-            self.statusBar().showMessage("Nothing changed", 3000)
+            if links_msg:
+                self.refresh(select_ids=ids, tree_for_select=tree)
+                self.statusBar().showMessage(f"Waits for: {links_msg} on {len(ids)} task(s)", 5000)
+            else:
+                self.statusBar().showMessage("Nothing changed", 3000)
             return
         realm = changes.pop("context", None)
         targets = list(ids)
@@ -1428,7 +1436,8 @@ class MainWindow(QMainWindow):
                 if self.db.get_task(tid).get(dkey):
                     self.db.update_task(tid, **{tkey: tm})
         self.refresh(select_ids=ids, tree_for_select=tree)
-        self.statusBar().showMessage(f"Updated {n} field(s) on {len(ids)} task(s)", 5000)
+        self.statusBar().showMessage(f"Updated {n} field(s) on {len(ids)} task(s)"
+                                     + (f"; waits for: {links_msg}" if links_msg else ""), 5000)
 
     def bulk_set(self, tree, ids, key, value, with_subtasks=False):
         """Set one field on the given tasks (and, for Realm, all their subtasks)."""

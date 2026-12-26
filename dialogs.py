@@ -483,6 +483,29 @@ class BulkEditDialog(QDialog):
         form.addRow("Assigned", self.assigned)
         self.fields["assigned_to"], self.mixed["assigned_to"] = self.assigned, mixed
 
+        # Waits for (deps.py): add links to every selected task, or take links off all of them.
+        self.ids = [t["id"] for t in tasks]
+        self.wait_add: list = []
+        self.wait_remove: list = []
+        wrow = QWidget(self)
+        wh = QHBoxLayout(wrow)
+        wh.setContentsMargins(0, 0, 0, 0)
+        self.b_wait_add = QPushButton("Add to all\u2026", wrow)
+        self.b_wait_add.setToolTip("Pick tasks that all the selected tasks must wait for")
+        self.b_wait_add.clicked.connect(self._add_waits)
+        self.b_wait_rem = QPushButton("Remove from all\u2026", wrow)
+        self.b_wait_rem.setToolTip("Take links off all the selected tasks")
+        self.b_wait_rem.clicked.connect(self._remove_waits)
+        self.b_wait_rem.setEnabled(any(l[0] in self.ids for l in win._waits))
+        wh.addWidget(self.b_wait_add)
+        wh.addWidget(self.b_wait_rem)
+        wh.addStretch(1)
+        form.addRow("Waits for", wrow)
+        self.wait_lbl = QLabel(self)
+        self.wait_lbl.setWordWrap(True)
+        self.wait_lbl.hide()
+        form.addRow("", self.wait_lbl)
+
         note = QLabel("Changing Realm also changes it on the subtasks.", self)
         note.setStyleSheet("color: gray;")
         root.addWidget(note)
@@ -500,6 +523,64 @@ class BulkEditDialog(QDialog):
                 te.setFocus()
                 return
         self.accept()
+
+    def _name(self, tid) -> str:
+        t = self.win._tasks.get(tid)
+        return f"\u201c{t['task']}\u201d" if t else "(deleted)"
+
+    def _show_waits(self):
+        parts = []
+        if self.wait_add:
+            parts.append("Will wait for: " + ", ".join(self._name(w) for w in self.wait_add))
+        if self.wait_remove:
+            parts.append("Will stop waiting for: " + ", ".join(self._name(w) for w in self.wait_remove))
+        self.wait_lbl.setText("\n".join(parts))
+        self.wait_lbl.setVisible(bool(parts))
+
+    def _add_waits(self):
+        ids = set(self.ids)
+        pairs = {(l[0], l[1]) for l in self.win._waits}
+        have = [w for w in {l[1] for l in self.win._waits if l[0] in ids}
+                if all((i, w) in pairs for i in ids)]          # links every selected task already has
+        dlg = WaitsPicker(self, self.win, None, None, have + self.wait_add, many=self.ids)
+        if dlg.exec():
+            for w in dlg.chosen():
+                if w not in self.wait_add:
+                    self.wait_add.append(w)
+                if w in self.wait_remove:
+                    self.wait_remove.remove(w)
+            self._show_waits()
+
+    def _remove_waits(self):
+        ids = set(self.ids)
+        counts: dict = {}
+        for a, w, _ in self.win._waits:
+            if a in ids:
+                counts[w] = counts.get(w, 0) + 1
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Remove from all")
+        lay = QVBoxLayout(dlg)
+        lay.addWidget(QLabel("Tick the links to take off all the selected tasks."))
+        lw = QListWidget(dlg)
+        order = getattr(self.win, "_tree_order", {})
+        for w in sorted(counts, key=lambda w: order.get(w, 10 ** 9)):
+            it = QListWidgetItem(f"{self._name(w)}   \u2014 {counts[w]} of {len(ids)} wait for it")
+            it.setData(Qt.ItemDataRole.UserRole, w)
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            it.setCheckState(Qt.CheckState.Checked if w in self.wait_remove else Qt.CheckState.Unchecked)
+            lw.addItem(it)
+        lay.addWidget(lw, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dlg)
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        lay.addWidget(bb)
+        dlg.resize(chars_width(dlg, 60), 320)
+        self.remove_list = lw          # for tests
+        if dlg.exec():
+            self.wait_remove = [lw.item(i).data(Qt.ItemDataRole.UserRole) for i in range(lw.count())
+                                if lw.item(i).checkState() == Qt.CheckState.Checked]
+            self.wait_add = [w for w in self.wait_add if w not in self.wait_remove]
+            self._show_waits()
 
     def changes(self) -> dict:
         """The fields the user changed, with their new values."""
@@ -1087,12 +1168,14 @@ class WaitsPicker(QDialog):
     """Pick the tasks a task waits for: open tasks, its own project first, with a search box.
     Tasks that would close a loop (A waits for B waits for A) aren't offered."""
 
-    def __init__(self, parent, win, task_id, parent_id, current: list):
+    def __init__(self, parent, win, task_id, parent_id, current: list, many: list | None = None):
+        """many: the tasks selected in multi-edit; picks are added to all of them (task_id is then None)."""
         super().__init__(parent)
         self.setWindowTitle("Waits for")
         tasks, order = win._tasks, getattr(win, "_tree_order", {})
         me = task_id if task_id is not None else -1
         links = [l for l in win._waits if l[0] != me] + [(me, w, "") for w in current]
+        selves = list(many) if many else [me]
 
         def root_of(tid):
             seen = 0
@@ -1100,6 +1183,7 @@ class WaitsPicker(QDialog):
                 tid, seen = tasks[tid]["parent_id"], seen + 1
             return tid
         home = root_of(task_id if task_id in tasks else parent_id) if (task_id in tasks or parent_id in tasks) else None
+        homes = {root_of(s) for s in many if s in tasks} if many else ({home} if home is not None else set())
 
         def path(tid):
             names, p = [], tasks[tid]["parent_id"]
@@ -1109,16 +1193,18 @@ class WaitsPicker(QDialog):
             return " \u203a ".join(names[::-1])
         self._rows = []
         for tid, t in tasks.items():
-            if t["done"] or tid == task_id or tid in current or win.view_of(t) == DONE_VIEW:
+            if t["done"] or tid == task_id or tid in current or tid in selves or win.view_of(t) == DONE_VIEW:
                 continue
-            if deps.would_cycle(links, me, tid):
+            if any(deps.would_cycle(links, s, tid) for s in selves):     # a loop for any selected task
                 continue
-            same = home is not None and root_of(tid) == home
+            same = root_of(tid) in homes
             self._rows.append((0 if same else 1, order.get(tid, 10 ** 9), tid, t["task"], path(tid), same))
         self._rows.sort()
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel("Tick the tasks that must be finished before this one can start. "
-                             "Tasks in the same project are listed first."))
+        lay.addWidget(QLabel(
+            (f"Tick the tasks that must be finished before all {len(selves)} selected tasks can start. "
+             if many else "Tick the tasks that must be finished before this one can start. ")
+            + "Tasks in the same project are listed first."))
         self.search = QLineEdit(self)
         self.search.setPlaceholderText("Search tasks…")
         self.search.textChanged.connect(self._fill)
